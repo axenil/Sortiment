@@ -16,6 +16,7 @@ public sealed class Family
 {
     private readonly List<AttributeId> _attributes = [];
     private readonly Dictionary<ChannelId, HashSet<AttributeId>> _requirements = [];
+    private readonly LabelSet _labels = new();
 
     private Family(FamilyId id, FamilyCode code)
     {
@@ -33,6 +34,11 @@ public sealed class Family
     /// Gets the code that imports, feeds and the API use to refer to the family.
     /// </summary>
     public FamilyCode Code { get; }
+
+    /// <summary>
+    /// Gets the family's labels, the text people see instead of its code, by locale (ADR 0019).
+    /// </summary>
+    public IReadOnlyDictionary<Locale, string> Labels => _labels.Labels;
 
     /// <summary>
     /// Gets the attributes of the family's products, in display order.
@@ -64,6 +70,10 @@ public sealed class Family
     /// <param name="code">The family's code.</param>
     /// <param name="attributes">The IDs of the family's attributes, in display order.</param>
     /// <param name="requirements">The attributes each channel requires, as in <see cref="Requirements"/>.</param>
+    /// <param name="labels">
+    /// The family's labels by locale, as in <see cref="Labels"/>. They are not validated, so a label saved under
+    /// rules that have since been tightened can still be loaded.
+    /// </param>
     /// <returns>The family.</returns>
     /// <exception cref="ArgumentException">
     /// An attribute is listed more than once, or a channel requires an attribute that is not in the family.
@@ -72,7 +82,8 @@ public sealed class Family
         FamilyId id,
         FamilyCode code,
         IEnumerable<AttributeId> attributes,
-        IReadOnlyDictionary<ChannelId, IReadOnlySet<AttributeId>> requirements)
+        IReadOnlyDictionary<ChannelId, IReadOnlySet<AttributeId>> requirements,
+        IReadOnlyDictionary<Locale, string>? labels = null)
     {
         ArgumentNullException.ThrowIfNull(code);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -104,6 +115,7 @@ public sealed class Family
         }
 
         problems.ThrowIfAny($"Family '{code}'", nameof(attributes));
+        family._labels.Restore(labels, nameof(labels));
         return family;
     }
 
@@ -207,4 +219,28 @@ public sealed class Family
         _requirements.TryGetValue(channel, out var required)
             ? _attributes.Where(required.Contains).ToList().AsReadOnly()
             : [];
+
+    /// <summary>
+    /// Gets the family's label in a locale. There is no fallback to other locales.
+    /// </summary>
+    /// <param name="locale">The locale.</param>
+    /// <returns>The label in exactly that locale, or <see langword="null"/> if it has none.</returns>
+    public string? GetLabel(Locale locale) => _labels.Get(locale);
+
+    /// <summary>
+    /// Sets the family's label in a locale, replacing any label it already has there.
+    /// </summary>
+    /// <param name="locale">The locale. Any locale is allowed, not only the locales of a channel.</param>
+    /// <param name="text">The label. It is not trimmed.</param>
+    /// <returns>
+    /// Success, or the errors <c>label.empty</c>, <c>label.too_long</c> and <c>label.invalid_characters</c>.
+    /// </returns>
+    public Result SetLabel(Locale locale, string? text) => _labels.Set(locale, text);
+
+    /// <summary>
+    /// Removes the family's label in a locale.
+    /// </summary>
+    /// <param name="locale">The locale.</param>
+    /// <returns><see langword="true"/> if the family had a label in the locale.</returns>
+    public bool RemoveLabel(Locale locale) => _labels.Remove(locale);
 }
