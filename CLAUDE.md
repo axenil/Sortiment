@@ -21,7 +21,7 @@ Sortiment is a lightweight, open-source **PIM (Product Information Management)**
 | 7 | `Sortiment.Enrichment` | AI-assisted enrichment (descriptions, attribute extraction, translation) |
 | 8 | Extras | Workflow, advanced DAM (renditions, usage rights workflows, automatic linking rules, connectors to external DAM systems), versioning, permissions. Basic asset handling is part of steps 1 and 3. |
 
-**Status:** early development. Work on steps 1–2 first. Getting the product model in `Sortiment.Core` right is the top priority, because it is the most expensive thing to change later.
+**Status:** early development. Core (step 1) is in place; storage, the API and the admin UI (steps 3–4) come next, and the import engine (step 2) after them. Getting the product model in `Sortiment.Core` right remains the top priority, because it is the most expensive thing to change later.
 
 ## Tech stack
 
