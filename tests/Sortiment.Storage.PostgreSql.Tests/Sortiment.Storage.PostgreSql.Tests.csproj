@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sortiment.Storage.PostgreSql\Sortiment.Storage.PostgreSql.csproj" />
+    <ProjectReference Include="..\Sortiment.Testing\Sortiment.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

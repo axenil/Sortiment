@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sortiment.Core\Sortiment.Core.csproj" />
+    <ProjectReference Include="..\..\src\Sortiment.Storage.PostgreSql\Sortiment.Storage.PostgreSql.csproj" />
   </ItemGroup>
 
 </Project>
