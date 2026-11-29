@@ -1,16 +1,17 @@
+using Sortiment.Core;
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Categories;
 using Sortiment.Core.Channels;
 using Sortiment.Core.Families;
 using Sortiment.Core.Measurements;
 
-namespace Sortiment.Core.Tests.Fixtures;
+namespace Sortiment.Testing;
 
 /// <summary>
 /// A small, realistic catalog for tests: t-shirts sold in a Swedish and English web shop and a Swedish print catalog.
 /// Every instance is independent, so tests can change it freely.
 /// </summary>
-internal sealed class TShirtCatalog
+public sealed class TShirtCatalog
 {
     public TShirtCatalog()
     {

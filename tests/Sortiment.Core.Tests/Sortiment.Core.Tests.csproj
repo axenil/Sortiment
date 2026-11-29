@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sortiment.Core\Sortiment.Core.csproj" />
+    <ProjectReference Include="..\Sortiment.Testing\Sortiment.Testing.csproj" />
   </ItemGroup>
 
 </Project>

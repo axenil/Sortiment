@@ -1,5 +1,5 @@
 using Sortiment.Core.Families;
-using Sortiment.Core.Tests.Fixtures;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests.Families;
 

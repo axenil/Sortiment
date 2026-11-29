@@ -4,9 +4,12 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Sortiment.Core/Sortiment.Core.csproj" />
+    <Project Path="src/Sortiment.Storage.PostgreSql/Sortiment.Storage.PostgreSql.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sortiment.ArchitectureTests/Sortiment.ArchitectureTests.csproj" />
     <Project Path="tests/Sortiment.Core.Tests/Sortiment.Core.Tests.csproj" />
+    <Project Path="tests/Sortiment.Storage.PostgreSql.Tests/Sortiment.Storage.PostgreSql.Tests.csproj" />
+    <Project Path="tests/Sortiment.Testing/Sortiment.Testing.csproj" />
   </Folder>
 </Solution>

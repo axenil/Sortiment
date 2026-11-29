@@ -2,8 +2,8 @@ using Sortiment.Core.Attributes;
 using Sortiment.Core.Catalog;
 using Sortiment.Core.Families;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
-using static Sortiment.Core.Tests.Assets.AssetTestData;
+using Sortiment.Testing;
+using static Sortiment.Testing.AssetTestData;
 
 namespace Sortiment.Core.Tests.Catalog;
 
@@ -85,7 +85,7 @@ public sealed class InMemoryCatalogTests : ProductCatalogContractTests<InMemoryC
         (await Catalog.LoadAsync([Sku.Parse("TS-001")], [], Token)).Products[0].IsEnabled.ShouldBeTrue();
     }
 
-    private protected override InMemoryCatalog CreateCatalog(TShirtCatalog definitions)
+    protected override InMemoryCatalog CreateCatalog(TShirtCatalog definitions)
     {
         var catalog = new InMemoryCatalog();
         catalog.Add(definitions.Ecommerce);

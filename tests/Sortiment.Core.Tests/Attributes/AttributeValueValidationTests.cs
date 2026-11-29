@@ -1,8 +1,8 @@
 using System.Globalization;
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Channels;
-using Sortiment.Core.Tests.Fixtures;
 using Sortiment.Core.Values;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests.Attributes;
 

@@ -2,7 +2,7 @@ using Sortiment.Core.Assets;
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Files;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests;
 

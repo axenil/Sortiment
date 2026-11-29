@@ -1,8 +1,8 @@
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
 using Sortiment.Core.Values;
-using static Sortiment.Core.Tests.Fixtures.TShirtCatalog;
+using Sortiment.Testing;
+using static Sortiment.Testing.TShirtCatalog;
 
 namespace Sortiment.Core.Tests.Products;
 

@@ -1,8 +1,8 @@
 using Sortiment.Core.Assets;
 using Sortiment.Core.Attributes;
-using Sortiment.Core.Tests.Fixtures;
 using Sortiment.Core.Values;
-using static Sortiment.Core.Tests.Assets.AssetTestData;
+using Sortiment.Testing;
+using static Sortiment.Testing.AssetTestData;
 
 namespace Sortiment.Core.Tests.Attributes;
 
