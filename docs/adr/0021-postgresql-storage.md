@@ -1,6 +1,6 @@
 # 0021. PostgreSQL storage
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 
 ## Context
