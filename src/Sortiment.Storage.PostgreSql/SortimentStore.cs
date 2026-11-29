@@ -25,7 +25,7 @@ namespace Sortiment.Storage.PostgreSql;
 /// exceptions.
 /// </para>
 /// </remarks>
-public sealed partial class SortimentStore : ICatalogReader
+public sealed partial class SortimentStore : IProductTarget, IProductSource
 {
     private readonly SortimentDbContext _db;
     private readonly Dictionary<Guid, uint> _versions = [];

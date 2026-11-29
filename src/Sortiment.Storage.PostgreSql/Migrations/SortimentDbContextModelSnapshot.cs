@@ -398,6 +398,142 @@ namespace Sortiment.Storage.PostgreSql.Migrations
                     b.ToTable("family_variants", "sortiment");
                 });
 
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductCategoryRow", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("ProductId", "CategoryId")
+                        .HasName("pk_product_categories");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_product_categories_category_id");
+
+                    b.ToTable("product_categories", "sortiment");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductModelCategoryRow", b =>
+                {
+                    b.Property<Guid>("ProductModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_model_id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("ProductModelId", "CategoryId")
+                        .HasName("pk_product_model_categories");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_product_model_categories_category_id");
+
+                    b.ToTable("product_model_categories", "sortiment");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductModelRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("FamilyVariantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("family_variant_id");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("values");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_product_models");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_product_models_code");
+
+                    b.HasIndex("FamilyVariantId")
+                        .HasDatabaseName("ix_product_models_family_variant_id");
+
+                    b.ToTable("product_models", "sortiment");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("family_id");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<Guid?>("ProductModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_model_id");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sku");
+
+                    b.Property<string>("SkuKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sku_key");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("values");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_products");
+
+                    b.HasIndex("FamilyId")
+                        .HasDatabaseName("ix_products_family_id");
+
+                    b.HasIndex("ProductModelId")
+                        .HasDatabaseName("ix_products_product_model_id");
+
+                    b.ToTable("products", "sortiment");
+                });
+
             modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.AttributeOptionRow", b =>
                 {
                     b.HasOne("Sortiment.Storage.PostgreSql.Persistence.AttributeRow", null)
@@ -482,6 +618,66 @@ namespace Sortiment.Storage.PostgreSql.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("fk_family_variants_families_family_id");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductCategoryRow", b =>
+                {
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.CategoryRow", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_categories_categories_category_id");
+
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.ProductRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_categories_products_product_id");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductModelCategoryRow", b =>
+                {
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.CategoryRow", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_model_categories_categories_category_id");
+
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.ProductModelRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProductModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_model_categories_product_models_product_model_id");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductModelRow", b =>
+                {
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.FamilyVariantRow", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyVariantId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_product_models_family_variants_family_variant_id");
+                });
+
+            modelBuilder.Entity("Sortiment.Storage.PostgreSql.Persistence.ProductRow", b =>
+                {
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.FamilyRow", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_products_families_family_id");
+
+                    b.HasOne("Sortiment.Storage.PostgreSql.Persistence.ProductModelRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProductModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("fk_products_product_models_product_model_id");
                 });
 #pragma warning restore 612, 618
         }
