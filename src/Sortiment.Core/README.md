@@ -39,6 +39,36 @@ family.GetLabel(Locale.Parse("sv-FI")); // null: there is no fallback
 
 Options and categories are labeled through their attribute and tree, and a category keeps its labels when it is moved. A label must not be empty, longer than 255 characters or contain control or invisible characters, and is not trimmed. `GetLabel` returns the label in exactly the requested locale, so the caller decides what to show when it is missing. See [ADR 0019](../../docs/adr/0019-labels.md).
 
+## Reading and writing catalogs
+
+Tools that work with whole catalogs, such as imports and channel feeds, use three interfaces in `Sortiment.Core.Catalog` instead of a particular storage (ADR 0020):
+
+- `ICatalogReader` finds channels, family and variant schemas, category trees and asset families by ID or code.
+- `IProductTarget` loads the existing products and product models of a batch, and saves the batch completely or not at all. Saving returns `product_target.sku_taken`, `product_target.model_code_taken` or `product_target.conflict` instead of overwriting. A batch that is never saved is a dry run.
+- `IProductSource` streams the products that match a `ProductQuery`, filtered by family, category and enabled state.
+
+`InMemoryCatalog` implements all three for tests, samples and trying things out:
+
+```csharp
+var catalog = new InMemoryCatalog();
+catalog.Add(ecommerce);
+catalog.Add(name);
+catalog.Add(tShirts);
+
+var schema = await catalog.FindFamilySchemaAsync(FamilyCode.Parse("t_shirts"), cancellationToken);
+var batch = await catalog.LoadAsync([Sku.Parse("TS-001")], [], cancellationToken);
+var product = batch.FindProduct(Sku.Parse("TS-001")) ?? Product.Create(Sku.Parse("TS-001"), schema!).Value;
+product.SetValue(schema!, AttributeCode.Parse("name"), ValueScope.ForLocale(Locale.Parse("sv-SE")), new TextValue("Linnetröja"));
+if (batch.FindProduct(product.Sku) is null)
+{
+    batch.Add(product);
+}
+
+var saved = await catalog.SaveAsync(batch, cancellationToken);
+```
+
+It keeps copies of what is saved, so changes reach the catalog only when their batch is saved. It is not meant for production: nothing is persisted, and concurrent changes are not detected.
+
 ## Loading stored data
 
 New domain objects are created with `Create`, which assigns a new ID. Objects loaded from storage are rebuilt with `Restore`, which takes the stored ID and state. For example, `Product.Restore`, `Family.Restore` and `AttributeDefinition.Restore`. `Restore` checks that the data is structurally sound but does not revalidate it against constraints that may have changed since it was saved. Use `Product.Validate` for that.
