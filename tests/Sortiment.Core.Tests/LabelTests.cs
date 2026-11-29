@@ -1,7 +1,7 @@
 using Sortiment.Core.Channels;
-using Sortiment.Core.Tests.Fixtures;
-using static Sortiment.Core.Tests.Assets.AssetTestData;
-using static Sortiment.Core.Tests.Fixtures.TShirtCatalog;
+using Sortiment.Testing;
+using static Sortiment.Testing.AssetTestData;
+using static Sortiment.Testing.TShirtCatalog;
 
 namespace Sortiment.Core.Tests;
 

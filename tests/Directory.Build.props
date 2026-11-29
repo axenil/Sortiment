@@ -4,17 +4,21 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <OutputType>Exe</OutputType>
     <!-- XML docs are required for public package APIs. Test classes are public only because xUnit requires it. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- Sortiment.Testing is a library of shared fixtures and contract tests, not a test application. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Sortiment.Testing'">
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Sortiment.Testing'">
     <PackageReference Include="xunit.v3.mtp-v2" />
     <PackageReference Include="Shouldly" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Sortiment.Testing'">
     <Using Include="Shouldly" />
     <Using Include="Xunit" />
   </ItemGroup>

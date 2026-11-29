@@ -1,8 +1,8 @@
 using Sortiment.Core.Measurements;
 
-namespace Sortiment.Core.Tests.Fixtures;
+namespace Sortiment.Testing;
 
-internal static class MeasurementTestData
+public static class MeasurementTestData
 {
     public static MeasurementUnitId UnitId(this MeasurementFamily family, string code) =>
         family.FindUnit(UnitCode.Parse(code))?.Id

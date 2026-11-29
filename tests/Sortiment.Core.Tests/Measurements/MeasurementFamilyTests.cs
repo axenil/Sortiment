@@ -1,7 +1,7 @@
 using System.Globalization;
 using Sortiment.Core.Measurements;
-using Sortiment.Core.Tests.Fixtures;
 using Sortiment.Core.Values;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests.Measurements;
 

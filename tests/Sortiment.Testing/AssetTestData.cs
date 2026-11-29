@@ -1,9 +1,9 @@
 using Sortiment.Core.Assets;
 using Sortiment.Core.Files;
 
-namespace Sortiment.Core.Tests.Assets;
+namespace Sortiment.Testing;
 
-internal static class AssetTestData
+public static class AssetTestData
 {
     public static AssetFile File(
         string mediaType = "image/jpeg",

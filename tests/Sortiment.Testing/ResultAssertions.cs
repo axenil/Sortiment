@@ -1,10 +1,12 @@
-namespace Sortiment.Core.Tests.Fixtures;
+using Sortiment.Core;
+
+namespace Sortiment.Testing;
 
 /// <summary>
 /// Assertions for steps that must succeed, so that a failing setup step fails the test instead of silently changing
 /// what it tests.
 /// </summary>
-internal static class ResultAssertions
+public static class ResultAssertions
 {
     public static void ShouldSucceed(this Result result) =>
         result.IsSuccess.ShouldBeTrue(Describe(result.Errors));

@@ -2,7 +2,7 @@ using Sortiment.Core.Catalog;
 using Sortiment.Core.Categories;
 using Sortiment.Core.Families;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests.Catalog;
 

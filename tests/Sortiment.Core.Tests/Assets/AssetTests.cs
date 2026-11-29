@@ -1,5 +1,5 @@
 using Sortiment.Core.Assets;
-using static Sortiment.Core.Tests.Assets.AssetTestData;
+using static Sortiment.Testing.AssetTestData;
 
 namespace Sortiment.Core.Tests.Assets;
 

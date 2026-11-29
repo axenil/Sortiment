@@ -1,6 +1,6 @@
 using Sortiment.Core.Categories;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
+using Sortiment.Testing;
 
 namespace Sortiment.Core.Tests.Products;
 

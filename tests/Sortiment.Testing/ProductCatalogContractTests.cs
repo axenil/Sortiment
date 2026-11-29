@@ -1,14 +1,14 @@
+using Sortiment.Core;
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Catalog;
 using Sortiment.Core.Categories;
 using Sortiment.Core.Channels;
 using Sortiment.Core.Families;
 using Sortiment.Core.Products;
-using Sortiment.Core.Tests.Fixtures;
 using Sortiment.Core.Values;
-using static Sortiment.Core.Tests.Fixtures.TShirtCatalog;
+using static Sortiment.Testing.TShirtCatalog;
 
-namespace Sortiment.Core.Tests.Catalog;
+namespace Sortiment.Testing;
 
 /// <summary>
 /// The rules every catalog that is both an <see cref="IProductTarget"/> and an <see cref="IProductSource"/> must follow
@@ -26,7 +26,7 @@ public abstract class ProductCatalogContractTests<TCatalog>
         Catalog = CreateCatalog(Definitions);
     }
 
-    private protected TShirtCatalog Definitions { get; }
+    protected TShirtCatalog Definitions { get; }
 
     protected TCatalog Catalog { get; }
 
@@ -218,7 +218,7 @@ public abstract class ProductCatalogContractTests<TCatalog>
         });
     }
 
-    private protected abstract TCatalog CreateCatalog(TShirtCatalog definitions);
+    protected abstract TCatalog CreateCatalog(TShirtCatalog definitions);
 
     protected async Task<Product> NewProductAsync(string sku, string name)
     {

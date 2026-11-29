@@ -1,6 +1,6 @@
 using Sortiment.Core.Assets;
 using Sortiment.Core.Files;
-using static Sortiment.Core.Tests.Assets.AssetTestData;
+using static Sortiment.Testing.AssetTestData;
 
 namespace Sortiment.Core.Tests.Assets;
 
