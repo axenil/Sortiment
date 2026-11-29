@@ -19,7 +19,7 @@ The interfaces have to work for the import engine and feeds as they are designed
 
 ### Definitions are read through `ICatalogReader`
 
-- `ICatalogReader` finds the definitions that product operations need: channels, family schemas, variant schemas and asset families, by ID and by code. It returns `null` for a definition that does not exist.
+- `ICatalogReader` finds the definitions that product operations need: channels, family schemas, variant schemas, category trees and asset families, by ID and by code. It returns `null` for a definition that does not exist.
 - `IProductTarget` and `IProductSource` both extend `ICatalogReader`. An import has to validate rows against schemas before it writes them, and a feed has to calculate completeness, so both need the same lookups from the same catalog.
 - Callers resolve a schema once and reuse it for every product in a unit of work, as ADR 0010 and ADR 0017 already require.
 
@@ -45,7 +45,7 @@ The interfaces have to work for the import engine and feeds as they are designed
 
 - `IProductSource` returns products as an `IAsyncEnumerable<Product>`, so a feed can publish a whole catalog without holding it in memory. Paging, batching and ordering are left to the implementation.
 - A query narrows the stream by family, category and enabled state. Completeness is not part of the query: the caller calculates it with Core, as it does everywhere else. A source may keep completeness for faster filtering later, but it has to match what Core calculates.
-- Variants come with their product model's ID. The caller gets the `VariantContext` from the reader, so a model shared by many variants is loaded once.
+- Variants come with their product model's ID. The caller finds the model with `FindProductModelAsync` and the variant schema through the reader, and builds the `VariantContext` once for all variants of the model.
 
 ### An in-memory catalog in Core
 
