@@ -15,20 +15,16 @@ namespace Sortiment.Testing;
 /// (ADR 0020). Each implementation runs these tests by deriving from this class.
 /// </summary>
 /// <typeparam name="TCatalog">The catalog type under test.</typeparam>
-public abstract class ProductCatalogContractTests<TCatalog>
+public abstract class ProductCatalogContractTests<TCatalog> : IAsyncLifetime
     where TCatalog : IProductTarget, IProductSource
 {
     private static readonly AttributeCode NameCode = AttributeCode.Parse("name");
 
-    protected ProductCatalogContractTests()
-    {
-        Definitions = new TShirtCatalog();
-        Catalog = CreateCatalog(Definitions);
-    }
+    private TCatalog? _catalog;
 
-    protected TShirtCatalog Definitions { get; }
+    protected TShirtCatalog Definitions { get; } = new();
 
-    protected TCatalog Catalog { get; }
+    protected TCatalog Catalog => _catalog ?? throw new InvalidOperationException("The catalog is created in InitializeAsync.");
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -218,7 +214,18 @@ public abstract class ProductCatalogContractTests<TCatalog>
         });
     }
 
-    protected abstract TCatalog CreateCatalog(TShirtCatalog definitions);
+    public virtual async ValueTask InitializeAsync() => _catalog = await CreateCatalogAsync(Definitions);
+
+    public virtual ValueTask DisposeAsync()
+    {
+        GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>
+    /// Creates the catalog under test, with the definitions of <paramref name="definitions"/> in it.
+    /// </summary>
+    protected abstract ValueTask<TCatalog> CreateCatalogAsync(TShirtCatalog definitions);
 
     protected async Task<Product> NewProductAsync(string sku, string name)
     {

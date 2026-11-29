@@ -30,10 +30,77 @@ internal sealed class SortimentDbContext(DbContextOptions<SortimentDbContext> op
 
     public DbSet<AssetFamilyRow> AssetFamilies => Set<AssetFamilyRow>();
 
+    public DbSet<ProductModelRow> ProductModels => Set<ProductModelRow>();
+
+    public DbSet<ProductModelCategoryRow> ProductModelCategories => Set<ProductModelCategoryRow>();
+
+    public DbSet<ProductRow> Products => Set<ProductRow>();
+
+    public DbSet<ProductCategoryRow> ProductCategories => Set<ProductCategoryRow>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
 
+        ConfigureDefinitions(modelBuilder);
+        ConfigureProducts(modelBuilder);
+        SnakeCaseNames.Apply(modelBuilder);
+    }
+
+    /// <remarks>
+    /// The unique constraint on <see cref="ProductRow.SkuKey"/> is not part of this model. It is created by the
+    /// <c>AddProducts</c> migration as a deferrable constraint, checked when a transaction commits, so a batch can move
+    /// a SKU from one product to another. EF Core cannot describe deferrable constraints.
+    /// </remarks>
+    private static void ConfigureProducts(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ProductModelRow>(model =>
+        {
+            Root(model, "product_models");
+            model.Property(row => row.Values).HasColumnType("jsonb");
+            model.HasOne<FamilyVariantRow>().WithMany().HasForeignKey(row => row.FamilyVariantId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<ProductModelCategoryRow>(category =>
+        {
+            category.ToTable("product_model_categories");
+            category.HasKey(row => new { row.ProductModelId, row.CategoryId });
+            category.HasOne<ProductModelRow>().WithMany().HasForeignKey(row => row.ProductModelId)
+                .OnDelete(DeleteBehavior.Cascade);
+            category.HasOne<CategoryRow>().WithMany().HasForeignKey(row => row.CategoryId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<ProductRow>(product =>
+        {
+            product.ToTable("products");
+            product.HasKey(row => row.Id);
+            product.Property(row => row.Id).ValueGeneratedNever();
+            product.Property(row => row.Version).IsRowVersion().HasColumnName("xmin").HasColumnType("xid");
+            product.Property(row => row.Values).HasColumnType("jsonb");
+            product.HasIndex(row => row.FamilyId);
+            product.HasIndex(row => row.ProductModelId);
+            product.HasOne<FamilyRow>().WithMany().HasForeignKey(row => row.FamilyId)
+                .OnDelete(DeleteBehavior.NoAction);
+            product.HasOne<ProductModelRow>().WithMany().HasForeignKey(row => row.ProductModelId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<ProductCategoryRow>(category =>
+        {
+            category.ToTable("product_categories");
+            category.HasKey(row => new { row.ProductId, row.CategoryId });
+            category.HasIndex(row => row.CategoryId);
+            category.HasOne<ProductRow>().WithMany().HasForeignKey(row => row.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+            category.HasOne<CategoryRow>().WithMany().HasForeignKey(row => row.CategoryId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+    }
+
+    private static void ConfigureDefinitions(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<ChannelRow>(channel =>
         {
             Root(channel, "channels");
@@ -119,8 +186,6 @@ internal sealed class SortimentDbContext(DbContextOptions<SortimentDbContext> op
             category.HasOne<CategoryRow>().WithMany().HasForeignKey(row => row.ParentId)
                 .OnDelete(DeleteBehavior.NoAction);
         });
-
-        SnakeCaseNames.Apply(modelBuilder);
     }
 
     /// <summary>

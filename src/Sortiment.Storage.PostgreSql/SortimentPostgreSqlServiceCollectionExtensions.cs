@@ -12,7 +12,8 @@ namespace Sortiment.Storage.PostgreSql;
 public static class SortimentPostgreSqlServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="SortimentStore"/>, as itself and as <see cref="ICatalogReader"/>, with a scoped lifetime:
+    /// Registers <see cref="SortimentStore"/>, as itself and as <see cref="ICatalogReader"/>, <see cref="IProductTarget"/> and
+    /// <see cref="IProductSource"/>, with a scoped lifetime:
     /// one store per unit of work, such as an HTTP request.
     /// </summary>
     /// <param name="services">The service collection.</param>
@@ -36,6 +37,8 @@ public static class SortimentPostgreSqlServiceCollectionExtensions
                 provider.GetRequiredService<IOptions<SortimentPostgreSqlOptions>>().Value.ConnectionString));
         services.AddScoped(provider => new SortimentStore(provider.GetRequiredService<SortimentDbContext>()));
         services.AddScoped<ICatalogReader>(provider => provider.GetRequiredService<SortimentStore>());
+        services.AddScoped<IProductTarget>(provider => provider.GetRequiredService<SortimentStore>());
+        services.AddScoped<IProductSource>(provider => provider.GetRequiredService<SortimentStore>());
         return services;
     }
 

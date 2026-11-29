@@ -382,22 +382,5 @@ public sealed class DefinitionStorageTests(PostgreSqlServer postgres) : StorageT
             _ => throw new ArgumentOutOfRangeException(nameof(settings), settings.GetType().Name, "Unknown settings type."),
         };
 
-    private async Task SaveCatalogAsync()
-    {
-        var store = NewStore();
-        foreach (var channel in new[] { _catalog.Ecommerce, _catalog.Print })
-        {
-            (await store.SaveAsync(channel, Token)).ShouldSucceed();
-        }
-
-        foreach (var attribute in _catalog.AllAttributes)
-        {
-            (await store.SaveAsync(attribute, Token)).ShouldSucceed();
-        }
-
-        (await store.SaveAsync(_catalog.TShirts, Token)).ShouldSucceed();
-        (await store.SaveAsync(_catalog.Accessories, Token)).ShouldSucceed();
-        (await store.SaveAsync(_catalog.ByColorAndSize, Token)).ShouldSucceed();
-        (await store.SaveAsync(_catalog.WebShop, Token)).ShouldSucceed();
-    }
+    private Task SaveCatalogAsync() => StoredCatalog.SaveAsync(NewStore(), _catalog, Token);
 }

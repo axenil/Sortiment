@@ -85,7 +85,7 @@ public sealed class InMemoryCatalogTests : ProductCatalogContractTests<InMemoryC
         (await Catalog.LoadAsync([Sku.Parse("TS-001")], [], Token)).Products[0].IsEnabled.ShouldBeTrue();
     }
 
-    protected override InMemoryCatalog CreateCatalog(TShirtCatalog definitions)
+    protected override ValueTask<InMemoryCatalog> CreateCatalogAsync(TShirtCatalog definitions)
     {
         var catalog = new InMemoryCatalog();
         catalog.Add(definitions.Ecommerce);
@@ -99,6 +99,6 @@ public sealed class InMemoryCatalogTests : ProductCatalogContractTests<InMemoryC
         catalog.Add(definitions.Accessories);
         catalog.Add(definitions.ByColorAndSize);
         catalog.Add(definitions.WebShop);
-        return catalog;
+        return ValueTask.FromResult(catalog);
     }
 }
