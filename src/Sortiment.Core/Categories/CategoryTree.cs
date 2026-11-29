@@ -258,7 +258,7 @@ public sealed class CategoryTree
 
         ChildList(moved.ParentId).Remove(moved.Id);
         siblings.Insert(position, moved.Id);
-        Index(new Category(moved.Id, moved.Code, newParent?.Id));
+        Index(moved.WithParent(newParent?.Id));
         return Result.Success();
     }
 
@@ -292,6 +292,65 @@ public sealed class CategoryTree
         _categoriesById.Remove(category.Id);
         _categoriesByCode.Remove(category.Code);
         return Result.Success(category);
+    }
+
+    /// <summary>
+    /// Sets a category's label in a locale, replacing any label it already has there (ADR 0019). The category keeps
+    /// its labels when it is moved.
+    /// </summary>
+    /// <param name="category">The category's code.</param>
+    /// <param name="locale">The locale. Any locale is allowed, not only the locales of a channel.</param>
+    /// <param name="text">The label. It is not trimmed.</param>
+    /// <returns>
+    /// Success, or the error <c>category_tree.category_not_found</c>, or the errors <c>label.empty</c>,
+    /// <c>label.too_long</c> and <c>label.invalid_characters</c>.
+    /// </returns>
+    public Result SetCategoryLabel(CategoryCode category, Locale locale, string? text)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+
+        var found = FindCategory(category);
+        if (found is null)
+        {
+            return Result.Failure(CategoryTreeErrors.CategoryNotFound(Code, category));
+        }
+
+        var label = LabelRules.Validate(locale, text);
+        if (label.IsFailure)
+        {
+            return Result.Failure(label.Errors);
+        }
+
+        Index(found.WithLabel(locale, label.Value));
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Removes a category's label in a locale.
+    /// </summary>
+    /// <param name="category">The category's code.</param>
+    /// <param name="locale">The locale.</param>
+    /// <returns>
+    /// <see langword="true"/> if the category had a label in the locale, or the error
+    /// <c>category_tree.category_not_found</c>.
+    /// </returns>
+    public Result<bool> RemoveCategoryLabel(CategoryCode category, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+
+        var found = FindCategory(category);
+        if (found is null)
+        {
+            return Result.Failure<bool>(CategoryTreeErrors.CategoryNotFound(Code, category));
+        }
+
+        if (found.GetLabel(locale) is null)
+        {
+            return Result.Success(false);
+        }
+
+        Index(found.WithLabel(locale, null));
+        return Result.Success(true);
     }
 
     /// <summary>
