@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Sortiment.Samples.Catalog/Sortiment.Samples.Catalog.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Sortiment.Core/Sortiment.Core.csproj" />
   </Folder>
