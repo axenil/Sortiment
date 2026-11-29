@@ -24,12 +24,14 @@ public sealed class RestoreRoundTripTests
     public void ChannelsRoundTrip()
     {
         var channel = _catalog.Ecommerce;
+        AddLabels(channel.SetLabel, "Webbutik", "Web shop");
 
-        var restored = Channel.Restore(channel.Id, channel.Code, channel.Locales);
+        var restored = Channel.Restore(channel.Id, channel.Code, channel.Locales, channel.Labels);
 
         restored.Id.ShouldBe(channel.Id);
         restored.Code.ShouldBe(channel.Code);
         restored.Locales.ShouldBe(channel.Locales);
+        restored.Labels.ShouldBe(channel.Labels, ignoreOrder: true);
     }
 
     [Fact]
@@ -66,12 +68,14 @@ public sealed class RestoreRoundTripTests
     {
         var tree = _catalog.WebShop;
         tree.MoveCategory(CategoryCode.Parse("summer"), null, 0).ShouldSucceed();
+        AddLabels(tree.SetLabel, "Webbutik", "Web shop");
 
-        var restored = CategoryTree.Restore(tree.Id, tree.Code, tree.Categories);
+        var restored = CategoryTree.Restore(tree.Id, tree.Code, tree.Categories, tree.Labels);
 
         restored.Id.ShouldBe(tree.Id);
         restored.Code.ShouldBe(tree.Code);
         restored.Categories.ShouldBe(tree.Categories);
+        restored.Labels.ShouldBe(tree.Labels, ignoreOrder: true);
         foreach (var category in tree.Categories)
         {
             restored.Children(category.Id).ShouldBe(tree.Children(category.Id));
@@ -82,12 +86,14 @@ public sealed class RestoreRoundTripTests
     public void FamiliesRoundTrip()
     {
         var family = _catalog.TShirts;
+        AddLabels(family.SetLabel, "T-tröjor", "T-shirts");
 
-        var restored = Family.Restore(family.Id, family.Code, family.Attributes, family.Requirements);
+        var restored = Family.Restore(family.Id, family.Code, family.Attributes, family.Requirements, family.Labels);
 
         restored.Id.ShouldBe(family.Id);
         restored.Code.ShouldBe(family.Code);
         restored.Attributes.ShouldBe(family.Attributes);
+        restored.Labels.ShouldBe(family.Labels, ignoreOrder: true);
         foreach (var channel in new[] { _catalog.Ecommerce, _catalog.Print })
         {
             restored.RequiredAttributes(channel.Id).ShouldBe(family.RequiredAttributes(channel.Id));
@@ -103,19 +109,22 @@ public sealed class RestoreRoundTripTests
                 [_catalog.Color.Code, _catalog.Size.Code],
                 [_catalog.Gtin.Code, _catalog.Weight.Code])
             .Value;
+        AddLabels(familyVariant.SetLabel, "Efter färg och storlek", "By color and size");
 
         var restored = FamilyVariant.Restore(
             familyVariant.Id,
             familyVariant.Code,
             familyVariant.FamilyId,
             familyVariant.Axes,
-            familyVariant.VariantAttributes);
+            familyVariant.VariantAttributes,
+            familyVariant.Labels);
 
         restored.Id.ShouldBe(familyVariant.Id);
         restored.Code.ShouldBe(familyVariant.Code);
         restored.FamilyId.ShouldBe(familyVariant.FamilyId);
         restored.Axes.ShouldBe(familyVariant.Axes);
         restored.VariantAttributes.ShouldBe(familyVariant.VariantAttributes);
+        restored.Labels.ShouldBe(familyVariant.Labels, ignoreOrder: true);
     }
 
     [Fact]
@@ -220,18 +229,31 @@ public sealed class RestoreRoundTripTests
     {
         var family = Packshots(maxFileSize: 10_000_000);
         var asset = Asset.Create(family, AssetCode.Parse("ts001_front"), File()).Value;
+        AddLabels(family.SetLabel, "Produktbilder", "Packshots");
 
-        var restoredFamily = AssetFamily.Restore(family.Id, family.Code, family.AllowedMediaTypes, family.MaxFileSize);
+        var restoredFamily = AssetFamily.Restore(
+            family.Id,
+            family.Code,
+            family.AllowedMediaTypes,
+            family.MaxFileSize,
+            family.Labels);
         var restoredAsset = Asset.Restore(asset.Id, asset.FamilyId, asset.Code, asset.File);
 
         restoredFamily.Id.ShouldBe(family.Id);
         restoredFamily.Code.ShouldBe(family.Code);
         restoredFamily.AllowedMediaTypes.ShouldBe(family.AllowedMediaTypes);
         restoredFamily.MaxFileSize.ShouldBe(family.MaxFileSize);
+        restoredFamily.Labels.ShouldBe(family.Labels, ignoreOrder: true);
         restoredAsset.Id.ShouldBe(asset.Id);
         restoredAsset.FamilyId.ShouldBe(asset.FamilyId);
         restoredAsset.Code.ShouldBe(asset.Code);
         restoredAsset.File.ShouldBe(asset.File);
+    }
+
+    private static void AddLabels(Func<Locale, string?, Result> setLabel, string swedish, string english)
+    {
+        setLabel(Swedish, swedish).ShouldSucceed();
+        setLabel(English, english).ShouldSucceed();
     }
 
     private List<AttributeDefinition> AttributesOfEveryType()

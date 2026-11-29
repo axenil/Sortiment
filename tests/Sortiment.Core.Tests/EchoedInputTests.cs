@@ -2,6 +2,7 @@ using Sortiment.Core.Assets;
 using Sortiment.Core.Attributes;
 using Sortiment.Core.Files;
 using Sortiment.Core.Products;
+using Sortiment.Core.Tests.Fixtures;
 
 namespace Sortiment.Core.Tests;
 
@@ -14,6 +15,7 @@ public sealed class EchoedInputTests
     public static TheoryData<string, Func<string, IReadOnlyList<ResultError>>> Validators => new()
     {
         { "code", value => AttributeCode.Create(value).Errors },
+        { "label", value => new TShirtCatalog().Ecommerce.SetLabel(TShirtCatalog.Swedish, value).Errors },
         { "sku", value => Sku.Create(value).Errors },
         { "locale", value => Locale.Create(value).Errors },
         { "media type", value => MediaType.Create(value).Errors },
