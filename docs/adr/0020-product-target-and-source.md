@@ -1,6 +1,6 @@
 # 0020. Product target and source
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 
 ## Context
