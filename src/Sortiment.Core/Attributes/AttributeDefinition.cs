@@ -16,6 +16,8 @@ namespace Sortiment.Core.Attributes;
 /// </remarks>
 public sealed class AttributeDefinition
 {
+    private readonly LabelSet _labels = new();
+
     private AttributeDefinition(
         AttributeId id,
         AttributeCode code,
@@ -41,6 +43,11 @@ public sealed class AttributeDefinition
     /// Gets the code that imports, feeds and the API use to refer to the attribute.
     /// </summary>
     public AttributeCode Code { get; }
+
+    /// <summary>
+    /// Gets the attribute's labels, the text people see instead of its code, by locale (ADR 0019).
+    /// </summary>
+    public IReadOnlyDictionary<Locale, string> Labels => _labels.Labels;
 
     /// <summary>
     /// Gets the kind of value the attribute holds.
@@ -97,6 +104,10 @@ public sealed class AttributeDefinition
     /// <param name="type">The kind of value the attribute holds.</param>
     /// <param name="isLocalizable">Whether the attribute has a separate value per locale.</param>
     /// <param name="isScopable">Whether the attribute has a separate value per channel.</param>
+    /// <param name="labels">
+    /// The attribute's labels by locale, as in <see cref="Labels"/>. They are not validated, so a label saved under
+    /// rules that have since been tightened can still be loaded.
+    /// </param>
     /// <returns>The attribute.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is not a defined attribute type.</exception>
     /// <exception cref="ArgumentException">
@@ -109,8 +120,13 @@ public sealed class AttributeDefinition
         AttributeCode code,
         AttributeType type,
         bool isLocalizable,
-        bool isScopable) =>
-        Build(id, code, type, isLocalizable, isScopable).ValueOrThrow(nameof(type));
+        bool isScopable,
+        IReadOnlyDictionary<Locale, string>? labels = null)
+    {
+        var attribute = Build(id, code, type, isLocalizable, isScopable).ValueOrThrow(nameof(type));
+        attribute._labels.Restore(labels, nameof(labels));
+        return attribute;
+    }
 
     /// <summary>
     /// Creates a new measurement attribute. The measurement family cannot change after the attribute is created.
@@ -146,24 +162,31 @@ public sealed class AttributeDefinition
     /// </param>
     /// <param name="isLocalizable">Whether the attribute has a separate value per locale.</param>
     /// <param name="isScopable">Whether the attribute has a separate value per channel.</param>
+    /// <param name="labels">
+    /// The attribute's labels by locale, as in <see cref="Labels"/>. They are not validated, so a label saved under
+    /// rules that have since been tightened can still be loaded.
+    /// </param>
     /// <returns>The attribute.</returns>
     public static AttributeDefinition RestoreMeasurement(
         AttributeId id,
         AttributeCode code,
         MeasurementFamily measurementFamily,
         bool isLocalizable,
-        bool isScopable)
+        bool isScopable,
+        IReadOnlyDictionary<Locale, string>? labels = null)
     {
         ArgumentNullException.ThrowIfNull(code);
         ArgumentNullException.ThrowIfNull(measurementFamily);
 
-        return new AttributeDefinition(
+        var attribute = new AttributeDefinition(
             id,
             code,
             AttributeType.Measurement,
             isLocalizable,
             isScopable,
             new MeasurementSettings(measurementFamily));
+        attribute._labels.Restore(labels, nameof(labels));
+        return attribute;
     }
 
     /// <summary>
@@ -195,23 +218,30 @@ public sealed class AttributeDefinition
     /// <param name="assetFamilyId">The identity of the family whose assets the attribute's values hold.</param>
     /// <param name="isLocalizable">Whether the attribute has a separate value per locale.</param>
     /// <param name="isScopable">Whether the attribute has a separate value per channel.</param>
+    /// <param name="labels">
+    /// The attribute's labels by locale, as in <see cref="Labels"/>. They are not validated, so a label saved under
+    /// rules that have since been tightened can still be loaded.
+    /// </param>
     /// <returns>The attribute.</returns>
     public static AttributeDefinition RestoreAssetCollection(
         AttributeId id,
         AttributeCode code,
         AssetFamilyId assetFamilyId,
         bool isLocalizable,
-        bool isScopable)
+        bool isScopable,
+        IReadOnlyDictionary<Locale, string>? labels = null)
     {
         ArgumentNullException.ThrowIfNull(code);
 
-        return new AttributeDefinition(
+        var attribute = new AttributeDefinition(
             id,
             code,
             AttributeType.AssetCollection,
             isLocalizable,
             isScopable,
             new AssetCollectionSettings(code, assetFamilyId));
+        attribute._labels.Restore(labels, nameof(labels));
+        return attribute;
     }
 
     /// <summary>
@@ -266,6 +296,30 @@ public sealed class AttributeDefinition
         var errors = ScopeErrors(scope).Select(error => AddScopeContext(error, scope)).ToList();
         return errors.Count == 0 ? Result.Success() : Result.Failure(errors);
     }
+
+    /// <summary>
+    /// Gets the attribute's label in a locale. There is no fallback to other locales.
+    /// </summary>
+    /// <param name="locale">The locale.</param>
+    /// <returns>The label in exactly that locale, or <see langword="null"/> if it has none.</returns>
+    public string? GetLabel(Locale locale) => _labels.Get(locale);
+
+    /// <summary>
+    /// Sets the attribute's label in a locale, replacing any label it already has there.
+    /// </summary>
+    /// <param name="locale">The locale. Any locale is allowed, not only the locales of a channel.</param>
+    /// <param name="text">The label. It is not trimmed.</param>
+    /// <returns>
+    /// Success, or the errors <c>label.empty</c>, <c>label.too_long</c> and <c>label.invalid_characters</c>.
+    /// </returns>
+    public Result SetLabel(Locale locale, string? text) => _labels.Set(locale, text);
+
+    /// <summary>
+    /// Removes the attribute's label in a locale.
+    /// </summary>
+    /// <param name="locale">The locale.</param>
+    /// <returns><see langword="true"/> if the attribute had a label in the locale.</returns>
+    public bool RemoveLabel(Locale locale) => _labels.Remove(locale);
 
     private static Result<AttributeDefinition> Build(
         AttributeId id,

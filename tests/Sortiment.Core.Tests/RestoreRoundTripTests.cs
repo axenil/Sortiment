@@ -59,6 +59,7 @@ public sealed class RestoreRoundTripTests
             restored.Type.ShouldBe(attribute.Type);
             restored.IsLocalizable.ShouldBe(attribute.IsLocalizable);
             restored.IsScopable.ShouldBe(attribute.IsScopable);
+            restored.Labels.ShouldBe(attribute.Labels, ignoreOrder: true);
             SettingsState(restored.Settings).ShouldBe(SettingsState(attribute.Settings), attribute.Code.Value);
         }
     }
@@ -69,6 +70,10 @@ public sealed class RestoreRoundTripTests
         var tree = _catalog.WebShop;
         tree.MoveCategory(CategoryCode.Parse("summer"), null, 0).ShouldSucceed();
         AddLabels(tree.SetLabel, "Webbutik", "Web shop");
+        AddLabels(
+            (locale, text) => tree.SetCategoryLabel(CategoryCode.Parse("linen_t_shirts"), locale, text),
+            "T-tröjor i linne",
+            "Linen t-shirts");
 
         var restored = CategoryTree.Restore(tree.Id, tree.Code, tree.Categories, tree.Labels);
 
@@ -250,6 +255,9 @@ public sealed class RestoreRoundTripTests
         restoredAsset.File.ShouldBe(asset.File);
     }
 
+    private static string LabelState(IReadOnlyDictionary<Locale, string> labels) =>
+        string.Join(",", labels.OrderBy(label => label.Key.Code, StringComparer.Ordinal).Select(label => $"{label.Key}={label.Value}"));
+
     private static void AddLabels(Func<Locale, string?, Result> setLabel, string swedish, string english)
     {
         setLabel(Swedish, swedish).ShouldSucceed();
@@ -265,6 +273,12 @@ public sealed class RestoreRoundTripTests
         var materials = AttributeDefinition.Create(AttributeCode.Parse("materials"), AttributeType.MultiSelect).Value;
         materials.SettingsAs<SelectSettings>().AddOption(AttributeOptionCode.Parse("linen")).ShouldSucceed();
         materials.SettingsAs<SelectSettings>().AddOption(AttributeOptionCode.Parse("cotton")).ShouldSucceed();
+        AddLabels(materials.SetLabel, "Material", "Materials");
+        AddLabels(
+            (locale, text) => materials.SettingsAs<SelectSettings>()
+                .SetOptionLabel(AttributeOptionCode.Parse("linen"), locale, text),
+            "Linne",
+            "Linen");
 
         var images = AttributeDefinition.CreateAssetCollection(
             AttributeCode.Parse("images"),
@@ -293,14 +307,22 @@ public sealed class RestoreRoundTripTests
                 source.Code,
                 MeasurementFamilies.Find(measurement.Family.Id)!,
                 source.IsLocalizable,
-                source.IsScopable),
+                source.IsScopable,
+                source.Labels),
             AssetCollectionSettings assets => AttributeDefinition.RestoreAssetCollection(
                 source.Id,
                 source.Code,
                 assets.AssetFamilyId,
                 source.IsLocalizable,
-                source.IsScopable),
-            _ => AttributeDefinition.Restore(source.Id, source.Code, source.Type, source.IsLocalizable, source.IsScopable),
+                source.IsScopable,
+                source.Labels),
+            _ => AttributeDefinition.Restore(
+                source.Id,
+                source.Code,
+                source.Type,
+                source.IsLocalizable,
+                source.IsScopable,
+                source.Labels),
         };
 
         switch (source.Settings)
@@ -315,7 +337,7 @@ public sealed class RestoreRoundTripTests
             case SelectSettings select:
                 foreach (var option in select.Options)
                 {
-                    restored.SettingsAs<SelectSettings>().RestoreOption(option.Id, option.Code);
+                    restored.SettingsAs<SelectSettings>().RestoreOption(option.Id, option.Code, option.Labels);
                 }
 
                 break;
@@ -332,7 +354,7 @@ public sealed class RestoreRoundTripTests
         {
             TextSettings text => $"text max={text.MaxLength}",
             NumberSettings number => $"number {number.MinValue}..{number.MaxValue} decimals={number.DecimalPlaces}",
-            SelectSettings select => $"select {string.Join(",", select.Options.Select(option => $"{option.Id}:{option.Code}"))}",
+            SelectSettings select => $"select {string.Join(",", select.Options.Select(option => $"{option.Id}:{option.Code}:{LabelState(option.Labels)}"))}",
             MeasurementSettings measurement => $"measurement {measurement.Family.Id}",
             AssetCollectionSettings assets => $"assets {assets.AssetFamilyId} max={assets.MaxCount}",
             BooleanSettings => "boolean",

@@ -45,9 +45,16 @@ public sealed class SelectSettings : AttributeSettings
     /// </summary>
     /// <param name="id">The option's ID.</param>
     /// <param name="code">The option's code.</param>
+    /// <param name="labels">
+    /// The option's labels by locale, as in <see cref="AttributeOption.Labels"/>. They are not validated, so a label
+    /// saved under rules that have since been tightened can still be loaded.
+    /// </param>
     /// <returns>The option.</returns>
     /// <exception cref="ArgumentException">The attribute already has an option with this ID or code.</exception>
-    public AttributeOption RestoreOption(AttributeOptionId id, AttributeOptionCode code)
+    public AttributeOption RestoreOption(
+        AttributeOptionId id,
+        AttributeOptionCode code,
+        IReadOnlyDictionary<Locale, string>? labels = null)
     {
         ArgumentNullException.ThrowIfNull(code);
 
@@ -61,7 +68,9 @@ public sealed class SelectSettings : AttributeSettings
             throw new ArgumentException(AttributeErrors.OptionAlreadyExists(_attribute, code).Message, nameof(code));
         }
 
-        return Append(id, code);
+        var option = Append(id, code);
+        option.RestoreLabels(labels, nameof(labels));
+        return option;
     }
 
     /// <summary>
@@ -84,6 +93,40 @@ public sealed class SelectSettings : AttributeSettings
 
         _options.Remove(option);
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Sets an option's label in a locale, replacing any label it already has there (ADR 0019).
+    /// </summary>
+    /// <param name="option">The option's code.</param>
+    /// <param name="locale">The locale. Any locale is allowed, not only the locales of a channel.</param>
+    /// <param name="text">The label. It is not trimmed.</param>
+    /// <returns>
+    /// Success, or the error <c>attribute.option_not_found</c>, or the errors <c>label.empty</c>, <c>label.too_long</c>
+    /// and <c>label.invalid_characters</c>.
+    /// </returns>
+    public Result SetOptionLabel(AttributeOptionCode option, Locale locale, string? text)
+    {
+        var found = FindOption(option);
+        return found is null
+            ? Result.Failure(AttributeErrors.OptionNotFound(_attribute, option))
+            : found.SetLabel(locale, text);
+    }
+
+    /// <summary>
+    /// Removes an option's label in a locale.
+    /// </summary>
+    /// <param name="option">The option's code.</param>
+    /// <param name="locale">The locale.</param>
+    /// <returns>
+    /// <see langword="true"/> if the option had a label in the locale, or the error <c>attribute.option_not_found</c>.
+    /// </returns>
+    public Result<bool> RemoveOptionLabel(AttributeOptionCode option, Locale locale)
+    {
+        var found = FindOption(option);
+        return found is null
+            ? Result.Failure<bool>(AttributeErrors.OptionNotFound(_attribute, option))
+            : Result.Success(found.RemoveLabel(locale));
     }
 
     /// <summary>

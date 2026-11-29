@@ -14,7 +14,8 @@ public sealed class LabelTests
 
     private readonly TShirtCatalog _catalog = new();
 
-    public static TheoryData<string> Entities => ["channel", "family", "family variant", "category tree", "asset family"];
+    public static TheoryData<string> Entities =>
+        ["channel", "attribute", "family", "family variant", "category tree", "asset family"];
 
     [Theory]
     [MemberData(nameof(Entities))]
@@ -196,6 +197,9 @@ public sealed class LabelTests
             case "channel":
                 var channel = _catalog.Ecommerce;
                 return new(() => channel.Labels, channel.GetLabel, channel.SetLabel, channel.RemoveLabel);
+            case "attribute":
+                var attribute = _catalog.Name;
+                return new(() => attribute.Labels, attribute.GetLabel, attribute.SetLabel, attribute.RemoveLabel);
             case "family":
                 var family = _catalog.TShirts;
                 return new(() => family.Labels, family.GetLabel, family.SetLabel, family.RemoveLabel);

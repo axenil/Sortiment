@@ -24,6 +24,21 @@ Categories organize products for presentation, independently of families. A `Cat
 
 Products and product models are put in categories with `AddCategory`, which takes the tree and the category's code. A product can be in any number of categories, in any trees and at any level. A variant is also in its model's categories, which `EffectiveCategories` combines with its own. Categories do not affect validation or completeness. When a category is removed from its tree, remove it from its products and product models with `RemoveCategory`.
 
+## Labels
+
+Codes such as `linen_t_shirts` are for imports, feeds and the API. People see labels instead: display text such as *T-tröjor i linne* in `sv-SE` and *Linen t-shirts* in `en-GB`. Channels, attributes, attribute options, families, family variants, category trees, categories and asset families have labels, at most one per locale, in any locale. Products have no labels; their name is an attribute value.
+
+```csharp
+family.SetLabel(Locale.Parse("sv-SE"), "T-tröjor");
+color.SettingsAs<SelectSettings>().SetOptionLabel(AttributeOptionCode.Parse("red"), Locale.Parse("sv-SE"), "Röd");
+webShop.SetCategoryLabel(CategoryCode.Parse("linen_t_shirts"), Locale.Parse("sv-SE"), "T-tröjor i linne");
+
+family.GetLabel(Locale.Parse("sv-SE")); // "T-tröjor"
+family.GetLabel(Locale.Parse("sv-FI")); // null: there is no fallback
+```
+
+Options and categories are labeled through their attribute and tree, and a category keeps its labels when it is moved. A label must not be empty, longer than 255 characters or contain control or invisible characters, and is not trimmed. `GetLabel` returns the label in exactly the requested locale, so the caller decides what to show when it is missing. See [ADR 0019](../../docs/adr/0019-labels.md).
+
 ## Loading stored data
 
 New domain objects are created with `Create`, which assigns a new ID. Objects loaded from storage are rebuilt with `Restore`, which takes the stored ID and state. For example, `Product.Restore`, `Family.Restore` and `AttributeDefinition.Restore`. `Restore` checks that the data is structurally sound but does not revalidate it against constraints that may have changed since it was saved. Use `Product.Validate` for that.
