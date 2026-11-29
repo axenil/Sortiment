@@ -26,6 +26,14 @@ dotnet test
 dotnet format --verify-no-changes
 ```
 
+## Samples
+
+[`samples/Sortiment.Samples.Catalog`](samples/Sortiment.Samples.Catalog) defines a small clothing catalog, imports a supplier delivery, dry-runs a correction and writes a web shop feed with completeness per locale, all in memory:
+
+```bash
+dotnet run --project samples/Sortiment.Samples.Catalog
+```
+
 ## Documentation
 
 Architecture decisions are recorded in [`docs/adr`](docs/adr).
