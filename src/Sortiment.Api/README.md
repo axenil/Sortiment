@@ -30,7 +30,8 @@ printf '%s' "$KEY" | sha256sum
 ## Calling
 
 - **Authentication:** every endpoint except `/health` and `/alive` needs a key, sent as `Authorization: Bearer <key>`.
-- **OpenAPI:** the document is served at `/openapi/v1.json`.
+- **OpenAPI:** the document is served at `/openapi/v1.json`, and an interactive reference at `/scalar`, where requests can be sent with an API key.
+- **Example requests:** `Sortiment.Api.http` walks through defining a catalog and creating a product, for the HTTP client of Visual Studio, Rider or VS Code.
 - **Codes outside, IDs inside:** URLs and requests name everything by code, for example `/api/v1/attributes/color`. Responses include each object's read-only `id` as well.
 - **Versions:** a single resource is returned with an `ETag`. Every change needs `If-Match` with that ETag. A missing header is a 428, and a stale one a 412.
 - **Lists** are paged by code: `?limit=` (1–100, default 50) and `?after=`, taken from the `next` of the previous page.

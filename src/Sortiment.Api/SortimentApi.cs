@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using Sortiment.Api.Attributes;
 using Sortiment.Api.Categories;
 using Sortiment.Api.Channels;
@@ -100,6 +101,10 @@ internal static class SortimentApi
         app.UseAuthorization();
 
         app.MapOpenApi().AllowAnonymous();
+        app.MapScalarApiReference(options => options
+                .WithTitle("Sortiment API")
+                .AddPreferredSecuritySchemes(ApiKeyAuthentication.SchemeName))
+            .AllowAnonymous();
         app.MapDefaultEndpoints();
         var api = app.MapGroup("/api/v1");
         api.MapChannels();
