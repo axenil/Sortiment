@@ -105,3 +105,47 @@ Removing an attribute from a family, or moving one between the model and the var
 | `DELETE /category-trees/{code}/categories/{category}` | Remove a category without subcategories or products |
 | `POST /category-trees/{code}/categories/{category}/move` | Move a category, with its subcategories, to a parent and position |
 | `PUT /category-trees/{code}/categories/{category}/labels/{locale}`, `DELETE …` | Set and remove a category's label |
+
+**Products**
+
+| Endpoint | Operation |
+|---|---|
+| `GET /products` | List products by SKU, with their completeness. Filter with `family`, `category` (both repeatable) and `enabledOnly`. |
+| `POST /products` | Create a simple product with `family`, or a variant with `model`, optionally with values and categories |
+| `GET /products/{sku}` | Get a product with its completeness |
+| `PUT /products/{sku}/sku` | Change the SKU |
+| `POST /products/{sku}/enable`, `POST /products/{sku}/disable` | Enable and disable a product |
+| `PUT /products/{sku}/family` | Move a simple product to another family, removing values the family does not have |
+| `PUT /products/{sku}/values` | Set values in one save |
+| `DELETE /products/{sku}/values/{attribute}?locale=&channel=` | Remove one value |
+| `POST /products/{sku}/categories`, `DELETE /products/{sku}/categories/{category}` | Add a product to a category and remove it |
+
+**Product models**
+
+| Endpoint | Operation |
+|---|---|
+| `POST /product-models` | Create a product model of a family variant, optionally with values and categories |
+| `GET /product-models/{code}` | Get a product model |
+| `GET /product-models/{code}/variants` | List the model's variants by SKU, with their completeness |
+| `PUT /product-models/{code}/values`, `DELETE /product-models/{code}/values/{attribute}?locale=&channel=` | Set values in one save, and remove one value |
+| `POST /product-models/{code}/categories`, `DELETE /product-models/{code}/categories/{category}` | Add a model to a category and remove it |
+
+A value names its attribute by code, its scope by locale tag and channel code, and holds the field of its attribute's type:
+
+```json
+{ "attribute": "weight", "locale": null, "channel": null, "value": { "amount": 180.5, "unit": "g" } }
+```
+
+| Type | Value |
+|---|---|
+| Text, text area, identifier | `{ "text": "Basic tee" }` |
+| Boolean | `{ "boolean": true }` |
+| Number | `{ "number": 4.5 }` |
+| Date | `{ "date": "2026-03-01" }` |
+| Single select | `{ "option": "red" }` |
+| Multi select | `{ "options": ["cotton", "linen"] }` |
+| Measurement | `{ "amount": 180.5, "unit": "g" }` |
+
+Asset collection values are returned with asset IDs, and setting them fails with `request.value_not_supported`.
+
+A variant shows its own values and categories, and those it inherits from its model. It needs a value for each axis, and its axis values must differ from its siblings' (`product.axis_combination_taken`, 409). An attribute option that a value selects cannot be removed (`attribute.option_in_use`, 409). Products and product models cannot be deleted; disable a product instead.

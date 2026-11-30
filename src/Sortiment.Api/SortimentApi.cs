@@ -11,6 +11,7 @@ using Sortiment.Api.Channels;
 using Sortiment.Api.Families;
 using Sortiment.Api.Hosting;
 using Sortiment.Api.Http;
+using Sortiment.Api.Products;
 using Sortiment.ServiceDefaults;
 using Sortiment.Storage.PostgreSql;
 
@@ -44,6 +45,8 @@ internal static class SortimentApi
         builder.Services.AddScoped<FamilyService>();
         builder.Services.AddScoped<FamilyVariantService>();
         builder.Services.AddScoped<CategoryTreeService>();
+        builder.Services.AddScoped<ProductService>();
+        builder.Services.AddScoped<ProductModelService>();
 
         builder.Services.AddAuthentication(ApiKeyAuthentication.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthentication>(ApiKeyAuthentication.SchemeName, configureOptions: null);
@@ -104,6 +107,8 @@ internal static class SortimentApi
         api.MapFamilies();
         api.MapFamilyVariants();
         api.MapCategoryTrees();
+        api.MapProducts();
+        api.MapProductModels();
 
         return app;
     }

@@ -43,7 +43,7 @@ internal static class ApiProblems
             _ when code.EndsWith("_not_found", StringComparison.Ordinal) => StatusCodes.Status404NotFound,
             _ when code.EndsWith(".conflict", StringComparison.Ordinal)
                 || code.EndsWith("_taken", StringComparison.Ordinal)
-                || code.EndsWith(".in_use", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
+                || code.EndsWith("in_use", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
             ApiErrors.PreconditionFailedCode => StatusCodes.Status412PreconditionFailed,
             ApiErrors.PreconditionRequiredCode => StatusCodes.Status428PreconditionRequired,
             ApiErrors.FailedCode => StatusCodes.Status500InternalServerError,

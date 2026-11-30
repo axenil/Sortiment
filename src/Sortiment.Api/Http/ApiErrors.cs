@@ -12,6 +12,7 @@ internal static class ApiErrors
     public const string NotFoundCode = "request.not_found";
     public const string UnknownReferenceCode = "request.unknown_reference";
     public const string SettingNotSupportedCode = "request.setting_not_supported";
+    public const string ValueNotSupportedCode = "request.value_not_supported";
     public const string PreconditionRequiredCode = "request.precondition_required";
     public const string PreconditionFailedCode = "request.precondition_failed";
     public const string UnauthenticatedCode = "request.unauthenticated";
@@ -43,6 +44,13 @@ internal static class ApiErrors
                 SettingNotSupportedCode,
                 $"Attribute '{attribute}' has type {type}, which has no {setting}.")
             .WithContext(ErrorContextKeys.Attribute, attribute);
+
+    public static ResultError ValueNotSupported(string field, string attribute, string type) =>
+        new ResultError(
+                ValueNotSupportedCode,
+                $"Attribute '{attribute}' has type {type}, whose values cannot be set through the API.")
+            .WithContext(ErrorContextKeys.Attribute, attribute)
+            .WithContext(FieldKey, field);
 
     public static ResultError PreconditionRequired() =>
         new(
