@@ -71,3 +71,25 @@ All endpoints are under `/api/v1`.
 | `PUT /attributes/{code}/max-count` | Asset collection attributes |
 | `POST /attributes/{code}/options`, `DELETE /attributes/{code}/options/{option}` | Add and remove an option |
 | `PUT /attributes/{code}/options/{option}/labels/{locale}`, `DELETE …` | Set and remove an option's label |
+
+**Families**
+
+| Endpoint | Operation |
+|---|---|
+| `GET /families`, `POST /families` | List and create families |
+| `GET /families/{code}`, `DELETE /families/{code}` | Get and delete a family |
+| `POST /families/{code}/attributes`, `DELETE /families/{code}/attributes/{attribute}` | Add and remove an attribute. An axis of a family variant cannot be removed. |
+| `PUT /families/{code}/requirements/{channel}` | Set the attributes a channel requires |
+| `PUT /families/{code}/labels/{locale}`, `DELETE …` | Set and remove a label |
+| `GET /families/{code}/variants` | List the family's variants |
+
+**Family variants**
+
+| Endpoint | Operation |
+|---|---|
+| `POST /family-variants` | Create a family variant with its family, axes and variant attributes |
+| `GET /family-variants/{code}`, `DELETE /family-variants/{code}` | Get and delete a family variant |
+| `POST /family-variants/{code}/attributes`, `DELETE /family-variants/{code}/attributes/{attribute}` | Move an attribute to the variants or back to the model |
+| `PUT /family-variants/{code}/labels/{locale}`, `DELETE …` | Set and remove a label |
+
+Removing an attribute from a family, or moving one between the model and the variants, leaves the values that products already have. Until a background job cleans them up, validation reports them, and effective values and completeness ignore them.
