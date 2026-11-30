@@ -1,6 +1,6 @@
 # 0023. Admin UI
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-30
 
 ## Context
@@ -77,4 +77,4 @@ The UI text is in English. Labels of definitions are shown in a locale that the 
 - The contracts exist twice, in the API and in the admin, until a `Sortiment.Client` package exists. Tests against the real API catch the differences.
 - The admin depends on MudBlazor and its look. Wrapping it in the admin's own components keeps a later change of library to those components.
 - The configured accounts are enough for a demo and a small team, but not for permissions or auditing. That waits for step 8.
-- Two new packages need approval before the implementation: MudBlazor and bUnit.
+- Two new packages come with the implementation: MudBlazor and bUnit.
