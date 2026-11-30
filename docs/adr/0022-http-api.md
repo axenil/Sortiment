@@ -1,7 +1,7 @@
 # 0022. HTTP API
 
-- **Status:** Proposed
-- **Date:** 2026-11-29
+- **Status:** Accepted
+- **Date:** 2026-11-30
 
 ## Context
 
