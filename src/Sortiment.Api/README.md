@@ -93,3 +93,15 @@ All endpoints are under `/api/v1`.
 | `PUT /family-variants/{code}/labels/{locale}`, `DELETE …` | Set and remove a label |
 
 Removing an attribute from a family, or moving one between the model and the variants, leaves the values that products already have. Until a background job cleans them up, validation reports them, and effective values and completeness ignore them.
+
+**Category trees**
+
+| Endpoint | Operation |
+|---|---|
+| `GET /category-trees`, `POST /category-trees` | List and create trees |
+| `GET /category-trees/{code}`, `DELETE /category-trees/{code}` | Get a tree with its categories, depth first, and delete it |
+| `PUT /category-trees/{code}/labels/{locale}`, `DELETE …` | Set and remove a tree's label |
+| `POST /category-trees/{code}/categories` | Add a category under a parent, or at the top level |
+| `DELETE /category-trees/{code}/categories/{category}` | Remove a category without subcategories or products |
+| `POST /category-trees/{code}/categories/{category}/move` | Move a category, with its subcategories, to a parent and position |
+| `PUT /category-trees/{code}/categories/{category}/labels/{locale}`, `DELETE …` | Set and remove a category's label |
