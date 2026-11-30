@@ -217,13 +217,25 @@ internal sealed class AttributeService(SortimentStore store)
     {
         var input = new RequestReader();
         var parsed = input.Parse(AttributeOptionCode.Create, option, "option");
-        return ChangeSettingsAsync<SelectSettings>(
+        return ChangeAsync(
             code,
             ifMatch,
-            "options",
-            settings => settings.RemoveOption(parsed!),
-            cancellationToken,
-            input);
+            input,
+            async attribute =>
+            {
+                if (attribute.Settings is not SelectSettings settings)
+                {
+                    return Result.Failure(ApiErrors.SettingNotSupported(code, AttributeTypes.NameOf(attribute.Type), "options"));
+                }
+
+                if (settings.FindOption(parsed!) is { } found && await store.IsOptionUsedAsync(found.Id, cancellationToken))
+                {
+                    return Result.Failure(AttributeRules.OptionInUse(attribute.Code, found.Code));
+                }
+
+                return settings.RemoveOption(parsed!);
+            },
+            cancellationToken);
     }
 
     public Task<Result<Versioned<AttributeResponse>>> SetOptionLabelAsync(
@@ -372,11 +384,22 @@ internal sealed class AttributeService(SortimentStore store)
                 : Result.Failure(ApiErrors.SettingNotSupported(code, AttributeTypes.NameOf(attribute.Type), setting)),
             cancellationToken);
 
-    private async Task<Result<Versioned<AttributeResponse>>> ChangeAsync(
+    private Task<Result<Versioned<AttributeResponse>>> ChangeAsync(
         string code,
         string? ifMatch,
         RequestReader input,
         Func<AttributeDefinition, Result> change,
+        CancellationToken cancellationToken) =>
+        ChangeAsync(code, ifMatch, input, attribute => Task.FromResult(change(attribute)), cancellationToken);
+
+    /// <summary>
+    /// Applies a change that reads stored products first, for example to check that an option is unused.
+    /// </summary>
+    private async Task<Result<Versioned<AttributeResponse>>> ChangeAsync(
+        string code,
+        string? ifMatch,
+        RequestReader input,
+        Func<AttributeDefinition, Task<Result>> change,
         CancellationToken cancellationToken)
     {
         var attributeCode = input.Parse(AttributeCode.Create, code, "code");

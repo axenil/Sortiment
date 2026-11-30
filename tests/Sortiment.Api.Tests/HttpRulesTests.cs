@@ -14,6 +14,8 @@ public sealed class HttpRulesTests
     [InlineData("storage.code_taken", 409)]
     [InlineData("product_target.sku_taken", 409)]
     [InlineData("storage.in_use", 409)]
+    [InlineData("attribute.option_in_use", 409)]
+    [InlineData("product.axis_combination_taken", 409)]
     [InlineData("storage.conflict", 409)]
     [InlineData("product_target.conflict", 409)]
     [InlineData("request.precondition_failed", 412)]
@@ -21,6 +23,7 @@ public sealed class HttpRulesTests
     [InlineData("channel.locale_required", 422)]
     [InlineData("label.too_long", 422)]
     [InlineData("request.setting_not_supported", 422)]
+    [InlineData("request.value_not_supported", 422)]
     public void ErrorCodesMapToStatusesAsInTheDesign(string code, int status) =>
         ApiProblems.StatusOf(code).ShouldBe(status);
 

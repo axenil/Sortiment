@@ -164,6 +164,81 @@ public sealed class ProductStorageTests(PostgreSqlServer postgres) : StorageTest
         summer.ShouldBe(["LS-RED-M"]);
     }
 
+    [Fact]
+    public async Task ProductsAreListedInPagesAfterASkuAsync()
+    {
+        await StoredCatalog.SaveAsync(NewStore(), _catalog, Token);
+        var batch = new ProductBatch();
+        foreach (var sku in new[] { "TS-004", "TS-001", "TS-003", "TS-002", "TS-005" })
+        {
+            batch.Add(NewProduct(sku));
+        }
+
+        (await NewStore().SaveAsync(batch, Token)).ShouldSucceed();
+
+        var first = await NewStore().ListProductsAsync(ProductQuery.All, after: null, limit: 2, Token);
+        var next = await NewStore().ListProductsAsync(ProductQuery.All, Sku.Parse("ts-002"), limit: 2, Token);
+
+        first.Select(product => product.Sku.Value).ShouldBe(["TS-001", "TS-002"]);
+        next.Select(product => product.Sku.Value).ShouldBe(["TS-003", "TS-004"]);
+    }
+
+    [Fact]
+    public async Task TheVariantsOfAModelAreListedAsync()
+    {
+        await StoredCatalog.SaveAsync(NewStore(), _catalog, Token);
+        var schema = _catalog.ColorAndSizeSchema();
+        var model = ProductModel.Create(ProductModelCode.Parse("linen_shirt"), schema).Value;
+        var context = new VariantContext(schema, model);
+        var batch = new ProductBatch(
+            [
+                Product.CreateVariant(Sku.Parse("LS-RED-M"), context).Value,
+                Product.CreateVariant(Sku.Parse("LS-BLUE-M"), context).Value,
+                NewProduct("TS-001"),
+            ],
+            [model]);
+        (await NewStore().SaveAsync(batch, Token)).ShouldSucceed();
+
+        var variants = await NewStore().ListVariantsAsync(model.Id, Token);
+
+        variants.Select(variant => variant.Sku.Value).ShouldBe(["LS-BLUE-M", "LS-RED-M"]);
+    }
+
+    [Fact]
+    public async Task OptionsThatValuesSelectAreFoundAsync()
+    {
+        await StoredCatalog.SaveAsync(NewStore(), _catalog, Token);
+        var schema = _catalog.TShirtSchema();
+        var product = NewProduct("TS-001");
+        Set(product, schema, "color", ValueScope.Global, new SingleSelectValue(_catalog.Red.Id));
+        (await NewStore().SaveAsync(new ProductBatch([product], []), Token)).ShouldSucceed();
+
+        (await NewStore().IsOptionUsedAsync(_catalog.Red.Id, Token)).ShouldBeTrue();
+        (await NewStore().IsOptionUsedAsync(_catalog.Blue.Id, Token)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task OptionsThatMultiSelectValuesSelectAreFoundAsync()
+    {
+        await StoredCatalog.SaveAsync(NewStore(), _catalog, Token);
+        var materials = AttributeDefinition.Create(AttributeCode.Parse("materials"), AttributeType.MultiSelect).Value;
+        var linen = materials.SettingsAs<SelectSettings>().AddOption(AttributeOptionCode.Parse("linen")).Value;
+        var cotton = materials.SettingsAs<SelectSettings>().AddOption(AttributeOptionCode.Parse("cotton")).Value;
+        var wool = materials.SettingsAs<SelectSettings>().AddOption(AttributeOptionCode.Parse("wool")).Value;
+        var store = NewStore();
+        (await store.SaveAsync(materials, Token)).ShouldSucceed();
+        var family = (await store.FindFamilyAsync(_catalog.TShirts.Id, Token))!;
+        family.AddAttribute(materials).ShouldSucceed();
+        (await store.SaveAsync(family, Token)).ShouldSucceed();
+        var schema = (await store.FindFamilySchemaAsync(family.Id, Token))!;
+        var product = Product.Create(Sku.Parse("TS-001"), schema).Value;
+        Set(product, schema, "materials", ValueScope.Global, new MultiSelectValue([linen.Id, cotton.Id]));
+        (await store.SaveAsync(new ProductBatch([product], []), Token)).ShouldSucceed();
+
+        (await NewStore().IsOptionUsedAsync(cotton.Id, Token)).ShouldBeTrue();
+        (await NewStore().IsOptionUsedAsync(wool.Id, Token)).ShouldBeFalse();
+    }
+
     private static void Set(Product product, FamilySchema schema, string attribute, ValueScope scope, AttributeValue value) =>
         product.SetValue(schema, AttributeCode.Parse(attribute), scope, value).ShouldSucceed();
 

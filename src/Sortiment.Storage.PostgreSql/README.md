@@ -53,6 +53,10 @@ await foreach (var product in store.GetProductsAsync(ProductQuery.All with { Ena
 - **SKUs** are unique without regard to casing. The constraint is checked when the batch commits, so a batch can move a SKU from one product to another.
 - **A batch is saved in one transaction.** It fails with `product_target.sku_taken`, `product_target.model_code_taken` or `product_target.conflict` instead of overwriting.
 - **Streaming** reads in pages, in SKU order, filtered in SQL by family, enabled state and category. A variant also matches the categories of its model.
+- **Lists for an HTTP API** read without loading for saving:
+  - `ListProductsAsync` returns one page of a query after a SKU.
+  - `ListVariantsAsync` returns a model's variants, for example to check that their axis values differ.
+  - `IsOptionUsedAsync` tells whether any value selects an option, for example before the option is removed.
 - **Deleting a definition that products use fails with `storage.in_use`:**
   - a family
   - a family variant
