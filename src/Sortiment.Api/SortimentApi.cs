@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Sortiment.Api.Attributes;
+using Sortiment.Api.Categories;
 using Sortiment.Api.Channels;
 using Sortiment.Api.Families;
 using Sortiment.Api.Hosting;
@@ -42,6 +43,7 @@ internal static class SortimentApi
         builder.Services.AddScoped<AttributeService>();
         builder.Services.AddScoped<FamilyService>();
         builder.Services.AddScoped<FamilyVariantService>();
+        builder.Services.AddScoped<CategoryTreeService>();
 
         builder.Services.AddAuthentication(ApiKeyAuthentication.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthentication>(ApiKeyAuthentication.SchemeName, configureOptions: null);
@@ -101,6 +103,7 @@ internal static class SortimentApi
         api.MapAttributes();
         api.MapFamilies();
         api.MapFamilyVariants();
+        api.MapCategoryTrees();
 
         return app;
     }
