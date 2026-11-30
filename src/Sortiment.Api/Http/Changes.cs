@@ -19,13 +19,28 @@ internal static class Changes
             ? Result.Failure<Versioned<T>>(ApiErrors.NotFound(kind.Name, kind.ContextKey, code))
             : Result.Success(new Versioned<T>(loaded, VersionOf(loaded, versionOf)));
 
-    public static async Task<Result<Versioned<T>>> ApplyAsync<T>(
+    public static Task<Result<Versioned<T>>> ApplyAsync<T>(
         T? loaded,
         Func<T, uint?> versionOf,
         ResourceKind kind,
         string code,
         string? ifMatch,
         Func<T, Result> change,
+        Func<T, Task<Result>> saveAsync)
+        where T : class =>
+        ApplyAsync(loaded, versionOf, kind, code, ifMatch, target => Task.FromResult(change(target)), saveAsync);
+
+    /// <summary>
+    /// Applies a change that needs to read other definitions first, for example to check a rule that spans
+    /// aggregates.
+    /// </summary>
+    public static async Task<Result<Versioned<T>>> ApplyAsync<T>(
+        T? loaded,
+        Func<T, uint?> versionOf,
+        ResourceKind kind,
+        string code,
+        string? ifMatch,
+        Func<T, Task<Result>> change,
         Func<T, Task<Result>> saveAsync)
         where T : class
     {
@@ -39,7 +54,7 @@ internal static class Changes
         var outcome = EntityTags.Check(ifMatch, found.Value.Version, kind.Name, code);
         if (outcome.IsSuccess)
         {
-            outcome = change(target);
+            outcome = await change(target);
         }
 
         if (outcome.IsSuccess)

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Sortiment.Api.Attributes;
 using Sortiment.Api.Channels;
+using Sortiment.Api.Families;
 using Sortiment.Api.Hosting;
 using Sortiment.Api.Http;
 using Sortiment.ServiceDefaults;
@@ -39,6 +40,8 @@ internal static class SortimentApi
             options.ConnectionString = builder.Configuration.GetConnectionString(ConnectionStringName) ?? string.Empty);
         builder.Services.AddScoped<ChannelService>();
         builder.Services.AddScoped<AttributeService>();
+        builder.Services.AddScoped<FamilyService>();
+        builder.Services.AddScoped<FamilyVariantService>();
 
         builder.Services.AddAuthentication(ApiKeyAuthentication.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthentication>(ApiKeyAuthentication.SchemeName, configureOptions: null);
@@ -96,6 +99,8 @@ internal static class SortimentApi
         var api = app.MapGroup("/api/v1");
         api.MapChannels();
         api.MapAttributes();
+        api.MapFamilies();
+        api.MapFamilyVariants();
 
         return app;
     }
