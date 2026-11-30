@@ -30,7 +30,7 @@ Sortiment is a lightweight, open-source **PIM (Product Information Management)**
 | Runtime | **.NET 10 (LTS)**, C# latest | Long-term support, modern language features |
 | Persistence | **EF Core + PostgreSQL** | Free, runs anywhere, and `jsonb` fits flexible attribute values well. Persistence is a pluggable layer, so other providers can be added without touching `Core`. |
 | API | **ASP.NET Core Minimal APIs** + built-in OpenAPI | Lightweight, no extra framework needed |
-| Admin UI (planned, step 4) | **Blazor**. The component library and render mode are decided later. | Keeps the stack in C#, and editing forms can be generated from the C# product model |
+| Admin UI (planned, step 4) | **Blazor** with interactive server rendering and **MudBlazor** (ADR 0023). Component tests use **bUnit**. | Keeps the stack in C#, and editing forms can be generated from the C# product model |
 | Local dev | **Aspire** (`Sortiment.AppHost`, `Sortiment.ServiceDefaults`) | One-command local environment, including the database, plus a dashboard with logs and traces |
 | Testing | **xUnit v3**, **Shouldly** (assertions), **NSubstitute** (only when a fake is clumsy), **Testcontainers** (integration), architecture tests | Standard and free. Tests read like documentation, and architecture tests enforce the layering rules. |
 | CI | **GitHub Actions** | Lives next to the code. Build and test on every PR. |
