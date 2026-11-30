@@ -62,6 +62,24 @@ internal static class ApiProblems
             >= 400 and < 500 => ApiErrors.MalformedCode,
             _ => ApiErrors.FailedCode,
         };
+
+    /// <summary>
+    /// Gets the message of a problem that the framework reports without errors of its own. It says what the client
+    /// can do about it, which the status's reason phrase does not.
+    /// </summary>
+    public static string MessageOf(int status) =>
+        status switch
+        {
+            StatusCodes.Status400BadRequest =>
+                "The request could not be read. Check that the body is valid JSON with the documented fields, and that query parameters have the documented types.",
+            StatusCodes.Status401Unauthorized =>
+                "The request needs a valid API key in the Authorization header, as 'Bearer <key>'.",
+            StatusCodes.Status404NotFound => "There is no endpoint at this path. The endpoints are listed in /openapi/v1.json.",
+            StatusCodes.Status405MethodNotAllowed => "The endpoint does not support this HTTP method.",
+            StatusCodes.Status415UnsupportedMediaType => "The request body must be JSON, sent with 'Content-Type: application/json'.",
+            >= 400 and < 500 => "The request could not be handled as sent.",
+            _ => "The request failed because of an error on the server. It has been logged; try again later.",
+        };
 }
 
 /// <summary>

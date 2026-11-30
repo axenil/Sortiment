@@ -14,7 +14,9 @@ public sealed class HostingTests(PostgreSqlServer postgres) : ApiTest(postgres)
         var response = await client.GetAsync(new Uri("/api/v1/channels", UriKind.Relative), Token);
 
         response.Headers.WwwAuthenticate.ShouldHaveSingleItem().Scheme.ShouldBe("Bearer");
-        Codes(await ProblemAsync(response, HttpStatusCode.Unauthorized)).ShouldBe(["request.unauthenticated"]);
+        var error = (await ProblemAsync(response, HttpStatusCode.Unauthorized)).ShouldHaveSingleItem();
+        error["code"]!.GetValue<string>().ShouldBe("request.unauthenticated");
+        error["message"]!.GetValue<string>().ShouldContain("Bearer");
     }
 
     [Theory]
