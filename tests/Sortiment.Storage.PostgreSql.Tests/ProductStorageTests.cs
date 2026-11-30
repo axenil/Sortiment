@@ -81,6 +81,7 @@ public sealed class ProductStorageTests(PostgreSqlServer postgres) : StorageTest
         error.Code.ShouldBe("product_target.conflict");
         error.Context[ErrorContextKeys.Product].ShouldBe("TS-001-B");
         (await NewStore().LoadAsync([Sku.Parse("TS-001")], [], Token)).Products[0].IsEnabled.ShouldBeFalse();
+        first.VersionOf(batch.Products[0]).ShouldNotBe(second.VersionOf(sameBatch.Products[0]));
     }
 
     [Fact]

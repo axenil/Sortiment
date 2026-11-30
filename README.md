@@ -12,7 +12,7 @@ Sortiment is built inside-out as a family of independently useful NuGet packages
 |---|---|---|
 | `Sortiment.Core` | Typed product model: attributes, families, variants, localized and channel-scoped values, validation, completeness | In progress |
 | `Sortiment.Import.*` | Declarative import and mapping (CSV, Excel, JSON) with validation and dry-run diffs | Planned |
-| `Sortiment.Storage.PostgreSql`, `Sortiment.Api` | Headless PIM backend | Planned |
+| `Sortiment.Storage.PostgreSql`, `Sortiment.Api` | Headless PIM backend | In progress |
 | `Sortiment.Admin` | Blazor admin UI | Planned |
 | `Sortiment.Feeds.*` | Validated channel feeds (Google Merchant, PriceRunner, …) | Planned |
 
@@ -25,6 +25,16 @@ dotnet build
 dotnet test
 dotnet format --verify-no-changes
 ```
+
+## Running the API
+
+With Docker running, the Aspire AppHost starts PostgreSQL and the API, and opens a dashboard with logs and traces:
+
+```bash
+dotnet run --project src/Sortiment.AppHost
+```
+
+The dashboard shows the API key under the `api-key` parameter. See [`src/Sortiment.Api`](src/Sortiment.Api) for the endpoints and configuration.
 
 ## Samples
 

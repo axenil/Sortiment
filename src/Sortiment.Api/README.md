@@ -1,0 +1,73 @@
+# Sortiment.Api
+
+The HTTP API of Sortiment, a headless PIM backend built with ASP.NET Core Minimal APIs (ADR 0022). It serves the catalog stored by `Sortiment.Storage.PostgreSql`. The admin UI uses it like any other client.
+
+## Running
+
+The easiest way is the Aspire AppHost, which starts PostgreSQL, applies the migrations and configures an API key:
+
+```bash
+dotnet run --project src/Sortiment.AppHost
+```
+
+The key is generated on the first run and kept in the AppHost's user secrets. The dashboard shows it under the `api-key` parameter.
+
+To run the API on its own, configure it through user secrets or environment variables:
+
+| Setting | Meaning |
+|---|---|
+| `ConnectionStrings:sortiment` | The PostgreSQL connection string |
+| `Sortiment:Api:Keys:0:Name` | A name for the key's client, used in logs |
+| `Sortiment:Api:Keys:0:Hash` | The SHA-256 hash of the key, as 64 hexadecimal digits |
+| `Sortiment:Api:MigrateOnStartup` | `true` to apply the storage migrations at startup. Deployments migrate in a step of their own. |
+
+A key's hash can be calculated like this:
+
+```bash
+printf '%s' "$KEY" | sha256sum
+```
+
+## Calling
+
+- **Authentication:** every endpoint except `/health` and `/alive` needs a key, sent as `Authorization: Bearer <key>`.
+- **OpenAPI:** the document is served at `/openapi/v1.json`.
+- **Codes outside, IDs inside:** URLs and requests name everything by code, for example `/api/v1/attributes/color`. Responses include each object's read-only `id` as well.
+- **Versions:** a single resource is returned with an `ETag`. Every change needs `If-Match` with that ETag. A missing header is a 428, and a stale one a 412.
+- **Lists** are paged by code: `?limit=` (1–100, default 50) and `?after=`, taken from the `next` of the previous page.
+- **Errors** are RFC 9457 problem details. Their `errors` extension lists each error with its stable `code`, a `message`, and a `context` that names what it is about, such as the request `field`.
+
+| Failure | Status |
+|---|---|
+| Malformed request, or a code or locale that is not valid | 400 |
+| Missing or invalid API key | 401 |
+| A code in the URL that does not exist | 404 |
+| A taken code, a definition still in use, or a change by someone else | 409 |
+| A stale `If-Match` | 412 |
+| Any other domain rule | 422 |
+| A missing `If-Match` | 428 |
+
+## Endpoints
+
+All endpoints are under `/api/v1`.
+
+**Channels**
+
+| Endpoint | Operation |
+|---|---|
+| `GET /channels`, `POST /channels` | List and create channels |
+| `GET /channels/{code}`, `DELETE /channels/{code}` | Get and delete a channel |
+| `POST /channels/{code}/locales`, `DELETE /channels/{code}/locales/{locale}` | Add and remove a locale |
+| `PUT /channels/{code}/labels/{locale}`, `DELETE …` | Set and remove a label |
+
+**Attributes**
+
+| Endpoint | Operation |
+|---|---|
+| `GET /attributes`, `POST /attributes` | List and create attributes |
+| `GET /attributes/{code}`, `DELETE /attributes/{code}` | Get and delete an attribute |
+| `PUT /attributes/{code}/labels/{locale}`, `DELETE …` | Set and remove a label |
+| `PUT /attributes/{code}/max-length` | Text, text area and identifier attributes |
+| `PUT /attributes/{code}/range`, `PUT /attributes/{code}/decimal-places` | Number attributes |
+| `PUT /attributes/{code}/max-count` | Asset collection attributes |
+| `POST /attributes/{code}/options`, `DELETE /attributes/{code}/options/{option}` | Add and remove an option |
+| `PUT /attributes/{code}/options/{option}/labels/{locale}`, `DELETE …` | Set and remove an option's label |
