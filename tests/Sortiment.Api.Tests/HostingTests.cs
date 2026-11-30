@@ -20,7 +20,8 @@ public sealed class HostingTests(PostgreSqlServer postgres) : ApiTest(postgres)
     [Theory]
     [InlineData("/health")]
     [InlineData("/alive")]
-    public async Task HealthChecksNeedNoKeyAsync(string path)
+    [InlineData("/scalar")]
+    public async Task HealthChecksAndTheApiReferenceNeedNoKeyAsync(string path)
     {
         using var client = NewClient(key: null);
 

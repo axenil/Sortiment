@@ -1,0 +1,138 @@
+# A walk through the Sortiment API: define a catalog, create a product, and watch its completeness.
+#
+# Start the local environment with `dotnet run --project src/Sortiment.AppHost`, then set the environment variable
+# SORTIMENT_API_KEY to the API key from the AppHost's user secrets (`Parameters:api-key`) before running the requests
+# in order. Each change sends the ETag of the previous response as If-Match.
+
+@baseUrl = http://localhost:5280/api/v1
+@apiKey = {{$processEnv SORTIMENT_API_KEY}}
+
+### A sales channel in two locales
+# @name channel
+POST {{baseUrl}}/channels
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{ "code": "ecommerce", "locales": ["sv-SE", "en-US"], "labels": { "sv-SE": "Webbutik" } }
+
+### A localizable text attribute
+# @name name
+POST {{baseUrl}}/attributes
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{ "code": "name", "type": "text", "localizable": true }
+
+### A single select attribute
+# @name color
+POST {{baseUrl}}/attributes
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{ "code": "color", "type": "single_select" }
+
+### Its first option
+# @name red
+POST {{baseUrl}}/attributes/color/options
+Authorization: Bearer {{apiKey}}
+If-Match: {{color.response.headers.ETag}}
+Content-Type: application/json
+
+{ "code": "red", "labels": { "sv-SE": "Röd", "en-US": "Red" } }
+
+### A measurement attribute
+# @name weight
+POST {{baseUrl}}/attributes
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{ "code": "weight", "type": "measurement", "measurementFamily": "weight" }
+
+### A family
+# @name family
+POST {{baseUrl}}/families
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{ "code": "t_shirts", "labels": { "sv-SE": "T-tröjor" } }
+
+### The family's attributes, one at a time
+# @name withName
+POST {{baseUrl}}/families/t_shirts/attributes
+Authorization: Bearer {{apiKey}}
+If-Match: {{family.response.headers.ETag}}
+Content-Type: application/json
+
+{ "attribute": "name" }
+
+###
+# @name withColor
+POST {{baseUrl}}/families/t_shirts/attributes
+Authorization: Bearer {{apiKey}}
+If-Match: {{withName.response.headers.ETag}}
+Content-Type: application/json
+
+{ "attribute": "color" }
+
+###
+# @name withWeight
+POST {{baseUrl}}/families/t_shirts/attributes
+Authorization: Bearer {{apiKey}}
+If-Match: {{withColor.response.headers.ETag}}
+Content-Type: application/json
+
+{ "attribute": "weight" }
+
+### The web shop requires a name and a color
+# @name requirements
+PUT {{baseUrl}}/families/t_shirts/requirements/ecommerce
+Authorization: Bearer {{apiKey}}
+If-Match: {{withWeight.response.headers.ETag}}
+Content-Type: application/json
+
+{ "attributes": ["name", "color"] }
+
+### A product with a Swedish name: complete in sv-SE, 50 % in en-US
+# @name product
+POST {{baseUrl}}/products
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "sku": "TS-001",
+  "family": "t_shirts",
+  "values": [
+    { "attribute": "name", "locale": "sv-SE", "value": { "text": "Basic-tröja" } },
+    { "attribute": "color", "value": { "option": "red" } },
+    { "attribute": "weight", "value": { "amount": 180, "unit": "g" } }
+  ]
+}
+
+### An unknown option is refused, and the error names the field
+PUT {{baseUrl}}/products/TS-001/values
+Authorization: Bearer {{apiKey}}
+If-Match: {{product.response.headers.ETag}}
+Content-Type: application/json
+
+{ "values": [{ "attribute": "color", "value": { "option": "green" } }] }
+
+### The English name makes the product complete
+# @name translated
+PUT {{baseUrl}}/products/TS-001/values
+Authorization: Bearer {{apiKey}}
+If-Match: {{product.response.headers.ETag}}
+Content-Type: application/json
+
+{ "values": [{ "attribute": "name", "locale": "en-US", "value": { "text": "Basic tee" } }] }
+
+### A change based on the old version fails with 412 instead of overwriting
+POST {{baseUrl}}/products/TS-001/disable
+Authorization: Bearer {{apiKey}}
+If-Match: {{product.response.headers.ETag}}
+
+### Products in pages, with their completeness
+GET {{baseUrl}}/products?family=t_shirts&limit=10
+Authorization: Bearer {{apiKey}}
+
+### No key, no access
+GET {{baseUrl}}/products
