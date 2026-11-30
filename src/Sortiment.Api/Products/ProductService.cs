@@ -200,7 +200,7 @@ internal sealed class ProductService(SortimentStore store)
     {
         var input = new RequestReader();
         var catalog = await ProductCatalog.LoadAsync(store, cancellationToken);
-        var values = Values.Read(catalog, input, request.Values, "values");
+        var values = Values.ReadChange(catalog, input, request.Values, "values");
         return await ChangeAsync(
             catalog,
             sku,

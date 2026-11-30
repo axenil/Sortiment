@@ -64,6 +64,24 @@ internal static class Values
     }
 
     /// <summary>
+    /// Reads the values of a change, which needs at least one: an empty change would save a new version without
+    /// changing anything.
+    /// </summary>
+    public static List<RequestedValue> ReadChange(
+        ProductCatalog catalog,
+        RequestReader input,
+        IReadOnlyList<ProductValueContract?>? values,
+        string field)
+    {
+        if (values is { Count: 0 })
+        {
+            input.Add(ApiErrors.OutOfRange(field, "needs at least one value"));
+        }
+
+        return Read(catalog, input, values, field);
+    }
+
+    /// <summary>
     /// Reads the scope of a value from a locale tag and a channel code, either of which may be missing.
     /// </summary>
     /// <param name="catalog">The definitions that resolve the channel.</param>

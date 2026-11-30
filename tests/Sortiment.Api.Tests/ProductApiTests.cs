@@ -51,6 +51,9 @@ public sealed class ProductApiTests(PostgreSqlServer postgres) : ApiTest(postgre
         await CreateCatalogAsync();
         var etag = await CreatedAsync(PostAsync("/api/v1/products", new { sku = "TS-001", family = "t_shirts" }));
 
+        var empty = await PutAsync("/api/v1/products/TS-001/values", new { values = Array.Empty<object>() }, etag);
+        Codes(await ProblemAsync(empty, HttpStatusCode.BadRequest)).ShouldBe(["request.malformed"]);
+
         var invalid = await PutAsync("/api/v1/products/TS-001/values", new
         {
             values = new object[]

@@ -41,6 +41,13 @@ internal static class SortimentApi
             .ValidateOnStart();
         builder.Services.AddSortimentPostgreSql(options =>
             options.ConnectionString = builder.Configuration.GetConnectionString(ConnectionStringName) ?? string.Empty);
+
+        // Without a database the API cannot serve anything, so it refuses to start instead of failing every request.
+        builder.Services.AddOptions<SortimentPostgreSqlOptions>()
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.ConnectionString),
+                $"The connection string 'ConnectionStrings:{ConnectionStringName}' is not configured. Set it in user secrets, or in the environment variable 'ConnectionStrings__{ConnectionStringName}'.")
+            .ValidateOnStart();
         builder.Services.AddScoped<ChannelService>();
         builder.Services.AddScoped<AttributeService>();
         builder.Services.AddScoped<FamilyService>();
@@ -71,7 +78,7 @@ internal static class SortimentApi
                 var status = problem.Status ?? StatusCodes.Status500InternalServerError;
                 problem.Extensions[ApiProblems.ErrorsKey] = new[]
                 {
-                    new ApiError(ApiProblems.CodeOf(status), problem.Title ?? "The request failed.", new Dictionary<string, string>()),
+                    new ApiError(ApiProblems.CodeOf(status), ApiProblems.MessageOf(status), new Dictionary<string, string>()),
                 };
             }
         });
@@ -120,13 +127,46 @@ internal static class SortimentApi
 
     /// <summary>
     /// Prepares the storage before the API takes requests: applies the migrations if
-    /// <see cref="SortimentApiOptions.MigrateOnStartup"/> is set.
+    /// <see cref="SortimentApiOptions.MigrateOnStartup"/> is set. It also warns if no API key is configured, because
+    /// every request would then be refused.
     /// </summary>
     public static async Task PrepareAsync(WebApplication app, CancellationToken cancellationToken)
     {
-        if (app.Services.GetRequiredService<IOptions<SortimentApiOptions>>().Value.MigrateOnStartup)
+        var options = app.Services.GetRequiredService<IOptions<SortimentApiOptions>>().Value;
+        if (options.Keys.Count == 0)
+        {
+            Log.NoApiKeys(app.Logger, SortimentApiOptions.Section);
+        }
+
+        if (!options.MigrateOnStartup)
+        {
+            return;
+        }
+
+        try
         {
             await app.Services.MigrateSortimentDatabaseAsync(cancellationToken);
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Log.MigrationFailed(app.Logger, exception, ConnectionStringName);
+            throw;
+        }
     }
+}
+
+/// <summary>
+/// The log messages of the API's startup.
+/// </summary>
+internal static partial class Log
+{
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "No API key is configured under '{Section}:Keys', so every request except the health checks will be refused with 401.")]
+    public static partial void NoApiKeys(ILogger logger, string section);
+
+    [LoggerMessage(
+        Level = LogLevel.Critical,
+        Message = "The database migrations could not be applied. Check that PostgreSQL is running and reachable, and that the connection string 'ConnectionStrings:{Name}' is correct.")]
+    public static partial void MigrationFailed(ILogger logger, Exception exception, string name);
 }

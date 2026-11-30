@@ -70,7 +70,9 @@ public sealed class ChannelApiTests(PostgreSqlServer postgres) : ApiTest(postgre
 
         var response = await Client.PostAsync(new Uri("/api/v1/channels", UriKind.Relative), content, Token);
 
-        Codes(await ProblemAsync(response, HttpStatusCode.BadRequest)).ShouldBe(["request.malformed"]);
+        var error = (await ProblemAsync(response, HttpStatusCode.BadRequest)).ShouldHaveSingleItem();
+        error["code"]!.GetValue<string>().ShouldBe("request.malformed");
+        error["message"]!.GetValue<string>().ShouldContain("valid JSON");
     }
 
     [Fact]
