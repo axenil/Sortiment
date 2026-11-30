@@ -17,4 +17,17 @@ public sealed class StorageDependencyTests
 
         sortimentReferences.ShouldBe(["Sortiment.Core"]);
     }
+
+    [Fact]
+    public void StorageReferencesNoHostingFramework()
+    {
+        var hostingReferences = StorageAssembly
+            .GetReferencedAssemblies()
+            .Select(reference => reference.Name ?? string.Empty)
+            .Where(name => name.StartsWith("Aspire.", StringComparison.Ordinal)
+                || name.StartsWith("Microsoft.AspNetCore.", StringComparison.Ordinal))
+            .ToList();
+
+        hostingReferences.ShouldBeEmpty();
+    }
 }

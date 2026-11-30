@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <Description>The HTTP API of Sortiment, a headless PIM backend.</Description>
+    <IsPackable>false</IsPackable>
+    <UserSecretsId>sortiment-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sortiment.Core\Sortiment.Core.csproj" />
+    <ProjectReference Include="..\Sortiment.ServiceDefaults\Sortiment.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Sortiment.Storage.PostgreSql\Sortiment.Storage.PostgreSql.csproj" />
+  </ItemGroup>
+
+</Project>

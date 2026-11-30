@@ -3,10 +3,14 @@
     <Project Path="samples/Sortiment.Samples.Catalog/Sortiment.Samples.Catalog.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Sortiment.Api/Sortiment.Api.csproj" />
+    <Project Path="src/Sortiment.AppHost/Sortiment.AppHost.csproj" />
     <Project Path="src/Sortiment.Core/Sortiment.Core.csproj" />
+    <Project Path="src/Sortiment.ServiceDefaults/Sortiment.ServiceDefaults.csproj" />
     <Project Path="src/Sortiment.Storage.PostgreSql/Sortiment.Storage.PostgreSql.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Sortiment.Api.Tests/Sortiment.Api.Tests.csproj" />
     <Project Path="tests/Sortiment.ArchitectureTests/Sortiment.ArchitectureTests.csproj" />
     <Project Path="tests/Sortiment.Core.Tests/Sortiment.Core.Tests.csproj" />
     <Project Path="tests/Sortiment.Storage.PostgreSql.Tests/Sortiment.Storage.PostgreSql.Tests.csproj" />

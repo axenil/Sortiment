@@ -32,7 +32,7 @@ var saved = await store.SaveAsync(family, cancellationToken);
   - `storage.conflict` when someone else changed or deleted the definition after it was loaded.
   - `storage.in_use` when deleting a definition that others still use, such as an attribute that a family has.
 
-Load and save through the same store, so that it can detect concurrent changes.
+Load and save through the same store, so that it can detect concurrent changes. `VersionOf` returns the version a definition, product or product model was loaded or last saved with, for example to send as an HTTP `ETag`; it changes with every save.
 
 ## Products
 

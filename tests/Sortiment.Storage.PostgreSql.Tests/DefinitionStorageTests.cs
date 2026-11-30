@@ -35,6 +35,25 @@ public sealed class DefinitionStorageTests(PostgreSqlServer postgres) : StorageT
     }
 
     [Fact]
+    public async Task TheStoreExposesTheVersionsItLoadedAndSavedAsync()
+    {
+        var store = NewStore();
+        store.VersionOf(_catalog.Ecommerce).ShouldBeNull();
+        (await store.SaveAsync(_catalog.Ecommerce, Token)).ShouldSucceed();
+        var created = store.VersionOf(_catalog.Ecommerce).ShouldNotBeNull();
+
+        var reader = NewStore();
+        var loaded = (await reader.FindChannelAsync(_catalog.Ecommerce.Code, Token))!;
+        reader.VersionOf(loaded).ShouldBe(created);
+        loaded.SetLabel(Swedish, "Webbutik").ShouldSucceed();
+        (await reader.SaveAsync(loaded, Token)).ShouldSucceed();
+
+        reader.VersionOf(loaded).ShouldNotBeNull().ShouldNotBe(created);
+        (await reader.DeleteAsync(loaded, Token)).ShouldSucceed();
+        reader.VersionOf(loaded).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task AttributesOfEveryTypeRoundTripAsync()
     {
         var packshots = Packshots();
