@@ -1,0 +1,157 @@
+@*
+    Edits the labels of a definition, one locale at a time. The page makes each change through the API and returns
+    its errors, which are shown here.
+*@
+
+<ProblemAlert Problems="_problems" Fields="Fields" OnReload="OnReload" />
+
+<MudSimpleTable Dense="true" Elevation="0" Class="labels-editor">
+    <thead>
+        <tr>
+            <th style="width: 10rem">Locale</th>
+            <th>Label</th>
+            <th style="width: 7rem"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var (locale, text) in Labels.OrderBy(label => label.Key, StringComparer.Ordinal))
+        {
+            <tr @key="locale" class="label-row" data-locale="@locale">
+                <td>@locale</td>
+                <td>
+                    <MudTextField T="string" Value="@(_edits.GetValueOrDefault(locale) ?? text)"
+                                  ValueChanged="value => _edits[locale] = value" Immediate="true"
+                                  Margin="Margin.Dense" Disabled="_busy" aria-label="@($"Label in {locale}")" />
+                </td>
+                <td>
+                    <MudIconButton Icon="@Icons.Material.Filled.Save" Size="Size.Small" Class="save"
+                                   Disabled="@(_busy || !IsEdited(locale, text))" OnClick="() => SetAsync(locale)"
+                                   aria-label="@($"Save the label in {locale}")" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Class="remove"
+                                   Disabled="_busy" OnClick="() => RemoveAsync(locale)"
+                                   aria-label="@($"Remove the label in {locale}")" />
+                </td>
+            </tr>
+        }
+        @if (_unlabelled.Count > 0)
+        {
+            <tr class="new-label">
+                <td>
+                    <MudSelect T="string" @bind-Value="_newLocale" Margin="Margin.Dense" Disabled="_busy"
+                               aria-label="Locale of the new label">
+                        @foreach (var locale in _unlabelled)
+                        {
+                            <MudSelectItem Value="locale">@locale</MudSelectItem>
+                        }
+                    </MudSelect>
+                </td>
+                <td>
+                    <MudTextField T="string" @bind-Value="_newText" Immediate="true" Margin="Margin.Dense"
+                                  Disabled="_busy" Placeholder="New label" aria-label="New label" />
+                </td>
+                <td>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Class="add"
+                               Disabled="@(_busy || string.IsNullOrWhiteSpace(_newText) || _newLocale is null)"
+                               OnClick="AddAsync">Add</MudButton>
+                </td>
+            </tr>
+        }
+    </tbody>
+</MudSimpleTable>
+
+@if (Labels.Count == 0 && _unlabelled.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="mt-2">Add a locale to a channel to label this in it.</MudText>
+}
+
+@code {
+    private static readonly string[] Fields = [];
+
+    private readonly Dictionary<string, string> _edits = new(StringComparer.Ordinal);
+    private List<string> _unlabelled = [];
+    private string? _newLocale;
+    private string? _newText;
+    private Problems _problems = Problems.None;
+    private bool _busy;
+
+    /// <summary>
+    /// The labels by locale tag.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, string> Labels { get; set; } = new Dictionary<string, string>();
+
+    /// <summary>
+    /// The locales a new label can be added in, usually those of the channels.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Locales { get; set; } = [];
+
+    /// <summary>
+    /// Sets the label in a locale and returns the errors, if any.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<string, string, Task<Problems>> OnSet { get; set; } = null!;
+
+    /// <summary>
+    /// Removes the label in a locale and returns the errors, if any.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<string, Task<Problems>> OnRemove { get; set; } = null!;
+
+    /// <summary>
+    /// Reloads the definition after a stale change.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnReload { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        foreach (var (locale, text) in Labels)
+        {
+            if (_edits.TryGetValue(locale, out var edit) && edit == text)
+            {
+                _edits.Remove(locale);
+            }
+        }
+
+        foreach (var locale in _edits.Keys.Where(locale => !Labels.ContainsKey(locale)).ToList())
+        {
+            _edits.Remove(locale);
+        }
+
+        _unlabelled = Locales.Where(locale => !Labels.ContainsKey(locale)).Distinct().Order(StringComparer.Ordinal).ToList();
+        if (_newLocale is null || !_unlabelled.Contains(_newLocale))
+        {
+            _newLocale = _unlabelled.FirstOrDefault();
+        }
+    }
+
+    private bool IsEdited(string locale, string text) =>
+        _edits.TryGetValue(locale, out var edit) && edit != text && !string.IsNullOrWhiteSpace(edit);
+
+    private Task SetAsync(string locale) => RunAsync(() => OnSet(locale, _edits[locale]));
+
+    private Task RemoveAsync(string locale) => RunAsync(() => OnRemove(locale));
+
+    private async Task AddAsync()
+    {
+        await RunAsync(() => OnSet(_newLocale!, _newText!));
+        if (!_problems.Any)
+        {
+            _newText = null;
+        }
+    }
+
+    private async Task RunAsync(Func<Task<Problems>> change)
+    {
+        _busy = true;
+        try
+        {
+            _problems = await change();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

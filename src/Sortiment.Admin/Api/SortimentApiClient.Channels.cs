@@ -7,7 +7,7 @@ namespace Sortiment.Admin.Api;
 /// <param name="Code">The channel's code.</param>
 /// <param name="Locales">The locale tags the channel publishes, in the order they were added.</param>
 /// <param name="Labels">The channel's labels by locale tag.</param>
-internal sealed record Channel(
+public sealed record Channel(
     Guid Id,
     string Code,
     IReadOnlyList<string> Locales,
@@ -19,12 +19,12 @@ internal sealed record Channel(
 /// <param name="Code">The channel's code.</param>
 /// <param name="Locales">The locale tags the channel publishes, at least one.</param>
 /// <param name="Labels">The channel's labels by locale tag.</param>
-internal sealed record NewChannel(
+public sealed record NewChannel(
     string Code,
     IReadOnlyList<string> Locales,
     IReadOnlyDictionary<string, string>? Labels = null);
 
-internal sealed partial class SortimentApiClient
+public sealed partial class SortimentApiClient
 {
     private const string Channels = "channels";
 
@@ -36,6 +36,29 @@ internal sealed partial class SortimentApiClient
         int? limit = null,
         CancellationToken cancellationToken = default) =>
         GetAsync<Page<Channel>>(WithQuery(PathOf(Channels), ("after", after), ("limit", limit?.ToString(System.Globalization.CultureInfo.InvariantCulture))), cancellationToken);
+
+    /// <summary>
+    /// Lists every channel by code, reading one page after another.
+    /// </summary>
+    public async Task<ApiResult<IReadOnlyList<Channel>>> ListAllChannelsAsync(CancellationToken cancellationToken = default)
+    {
+        var channels = new List<Channel>();
+        string? after = null;
+        do
+        {
+            var page = await ListChannelsAsync(after, MaxPageSize, cancellationToken);
+            if (!page.IsSuccess)
+            {
+                return ApiResult.Failure<IReadOnlyList<Channel>>(page.Status, page.Errors);
+            }
+
+            channels.AddRange(page.Value.Items);
+            after = page.Value.Next;
+        }
+        while (after is not null);
+
+        return ApiResult.Success<IReadOnlyList<Channel>>(200, channels);
+    }
 
     /// <summary>
     /// Gets a channel.

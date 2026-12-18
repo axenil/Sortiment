@@ -47,3 +47,9 @@ The admin does not start without both. The start page shows whether the API can 
 - A sign-in lasts eight hours from the last request, in an HTTP-only cookie that is sent only to the admin itself.
 - Every page requires a signed-in account, except the sign-in page and the health checks.
 - The cookie is protected with ASP.NET Core data protection. A deployment with more than one instance, or one that loses its file system on restart, needs to [persist the keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview) so that editors stay signed in.
+
+## Pages
+
+- **Channels** (under Settings): list, create and delete channels, add and remove their locales, and edit their labels.
+
+Every change sends the version the page read. If someone else changed the same thing in the meantime, the page says so and offers to reload it, instead of overwriting their change. Errors from the API are shown next to the field they are about, or above the form.

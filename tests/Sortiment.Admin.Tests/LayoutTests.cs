@@ -39,6 +39,14 @@ public sealed class LayoutTests : BunitContext
         link.TextContent.Trim().ShouldBe("Home");
     }
 
+    [Fact]
+    public void TheMenuLinksToTheChannels()
+    {
+        var menu = Render<NavMenu>();
+
+        menu.FindAll("a").ShouldContain(link => link.GetAttribute("href") == "channels" && link.TextContent.Trim() == "Channels");
+    }
+
     private sealed class FixedAntiforgery : AntiforgeryStateProvider
     {
         public override AntiforgeryRequestToken GetAntiforgeryToken() => new("token", "__RequestVerificationToken");

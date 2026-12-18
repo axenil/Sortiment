@@ -88,6 +88,21 @@ public sealed class ChannelClientTests(PostgreSqlServer postgres) : ClientTest(p
     }
 
     [Fact]
+    public async Task EveryChannelIsListedAcrossPagesAsync()
+    {
+        var codes = Enumerable.Range(0, 101).Select(number => $"channel_{number:D3}").ToList();
+        foreach (var code in codes)
+        {
+            (await Api.CreateChannelAsync(new NewChannel(code, ["sv-SE"]), Token)).IsSuccess.ShouldBeTrue();
+        }
+
+        var all = await Api.ListAllChannelsAsync(Token);
+
+        all.IsSuccess.ShouldBeTrue();
+        all.Value.Select(channel => channel.Code).ShouldBe(codes);
+    }
+
+    [Fact]
     public async Task CodesInPathsAreEscapedAsync()
     {
         var result = await Api.GetChannelAsync("../attributes", Token);

@@ -1,0 +1,54 @@
+@*
+    Shows the errors of a form that are not shown next to a field. A stale change gets a message of its own and a way
+    to reload the resource.
+*@
+
+@if (Problems.IsStale)
+{
+    <MudAlert Severity="Severity.Warning" Class="mb-4 problem-alert stale">
+        Someone else changed this since you opened it. Reload to see the current version, then make your change again.
+        <MudButton Variant="Variant.Text" Color="Color.Warning" Size="Size.Small" Class="ml-2 reload" OnClick="OnReload">Reload</MudButton>
+    </MudAlert>
+}
+else if (_shown.Count > 0)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4 problem-alert">
+        @if (_shown.Count == 1)
+        {
+            @_shown[0].Message
+        }
+        else
+        {
+            <ul>
+                @foreach (var error in _shown)
+                {
+                    <li>@error.Message</li>
+                }
+            </ul>
+        }
+    </MudAlert>
+}
+
+@code {
+    private IReadOnlyList<ApiError> _shown = [];
+
+    /// <summary>
+    /// The errors of the last call.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Problems Problems { get; set; } = Problems.None;
+
+    /// <summary>
+    /// The fields whose errors the form shows next to them.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyCollection<string> Fields { get; set; } = [];
+
+    /// <summary>
+    /// Reloads the resource after a stale change.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnReload { get; set; }
+
+    protected override void OnParametersSet() => _shown = Problems.Except(Fields);
+}
