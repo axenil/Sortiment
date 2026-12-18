@@ -46,7 +46,7 @@ No other external services are needed. All NuGet dependencies are restored by `d
 
 ## Quick start
 
-With Docker running, start PostgreSQL, the API and the admin with one command. The Aspire AppHost creates the database, applies the migrations, generates an API key and an admin password, and opens a dashboard with logs and traces:
+With Docker running, start PostgreSQL, the API and the admin with one command. The Aspire AppHost creates the database, applies the migrations, generates the API keys and an admin password, and opens a dashboard with logs and traces:
 
 ```bash
 git clone https://github.com/axenil/Sortiment.git
