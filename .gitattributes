@@ -6,3 +6,4 @@
 *.ico binary
 *.xlsx binary
 *.snk binary
+*.nupkg binary
