@@ -1,0 +1,22 @@
+@page "/error"
+@attribute [AllowAnonymous]
+@using System.Diagnostics
+
+<PageTitle>Error · Sortiment</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">Something went wrong</MudText>
+<MudText>The request could not be completed. The error has been logged.</MudText>
+@if (RequestId is not null)
+{
+    <MudText Class="mt-2">Request ID: <code>@RequestId</code></MudText>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

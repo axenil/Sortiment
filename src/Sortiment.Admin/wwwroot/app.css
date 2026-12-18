@@ -1,0 +1,65 @@
+h1:focus {
+    outline: none;
+}
+
+.sign-in {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+    background: var(--mud-palette-background-gray);
+}
+
+.sign-in-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+.sign-in .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+}
+
+.sign-in label {
+    font-size: 0.875rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.sign-in input {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: var(--mud-default-borderradius);
+}
+
+.sign-in input:focus {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -1px;
+}
+
+.validation-message {
+    color: var(--mud-palette-error);
+    font-size: 0.8125rem;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2000;
+    padding: 12px 20px;
+    background: lightyellow;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 12px;
+    top: 10px;
+}
