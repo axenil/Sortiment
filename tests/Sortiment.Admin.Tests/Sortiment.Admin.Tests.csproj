@@ -7,10 +7,13 @@
 
   <ItemGroup>
     <PackageReference Include="bunit" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
 
+  <!-- The API is referenced only to run the admin's API client against it. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sortiment.Admin\Sortiment.Admin.csproj" />
+    <ProjectReference Include="..\..\src\Sortiment.Api\Sortiment.Api.csproj" />
   </ItemGroup>
 
 </Project>

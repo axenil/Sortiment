@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
 using Sortiment.Admin.Accounts;
+using Sortiment.Admin.Api;
 using Sortiment.Admin.Components;
 using Sortiment.ServiceDefaults;
 
@@ -25,7 +26,7 @@ internal static class SortimentAdmin
             Args = args,
             ApplicationName = typeof(SortimentAdmin).Assembly.GetName().Name,
         });
-        builder.AddServiceDefaults();
+        builder.AddServiceDefaults(ApiClientRegistration.ConfigureResilience);
 
         builder.Services.AddOptions<AdminOptions>()
             .BindConfiguration(AdminOptions.Section)
@@ -40,6 +41,7 @@ internal static class SortimentAdmin
                 "Two accounts have the same name.")
             .ValidateOnStart();
         builder.Services.AddSingleton<AccountVerifier>();
+        builder.Services.AddSortimentApiClient();
 
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>

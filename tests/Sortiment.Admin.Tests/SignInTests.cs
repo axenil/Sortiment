@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using Sortiment.Admin.Accounts;
 using Sortiment.ServiceDefaults;
@@ -46,6 +47,20 @@ public sealed class SignInTests : IAsyncLifetime
         response.Headers.Location!.PathAndQuery.ShouldBe("/not-found");
         var home = await Client.GetStringAsync("/", Token);
         home.ShouldContain($"You are signed in as {AdminHost.AccountName}.");
+    }
+
+    [Fact]
+    public async Task TheStartPageReportsAnApiThatCannotBeReachedQuicklyAsync()
+    {
+        // The admin's host points at an address where no API runs.
+        (await _host.SignInAsync(AdminHost.AccountName, AdminHost.Password, null, Token)).Dispose();
+        var stopwatch = Stopwatch.StartNew();
+
+        var home = await Client.GetStringAsync("/", Token);
+
+        home.ShouldContain("The Sortiment API could not be reached.");
+        // The default retries take about 20 seconds. On Windows, a refused connection alone takes about 2 seconds.
+        stopwatch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(8));
     }
 
     [Fact]

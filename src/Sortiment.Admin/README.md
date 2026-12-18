@@ -31,6 +31,17 @@ From source, use `dotnet run --project src/Sortiment.Admin -- hash-password` ins
 
 Hashes use PBKDF2 with SHA-256 and 600 000 iterations, in the form `pbkdf2-sha256$<iterations>$<salt>$<hash>`.
 
+## Reaching the API
+
+The admin calls the API with a key of its own, which never reaches the browser. The AppHost generates it as the `admin-api-key` parameter and gives the API only its hash.
+
+| Setting | Environment variable | Meaning |
+|---|---|---|
+| `Sortiment:Admin:Api:BaseAddress` | `Sortiment__Admin__Api__BaseAddress` | The address of the API, for example `https://pim.example.com`. With Aspire it names the service, `https+http://api`. |
+| `Sortiment:Admin:Api:Key` | `Sortiment__Admin__Api__Key` | The API key that the admin sends. Configure its hash in the API, as for any other client. |
+
+The admin does not start without both. The start page shows whether the API can be reached. A call that fails is retried once and then reported, so an editor does not wait long when the API is down.
+
 ## Sign-in
 
 - A sign-in lasts eight hours from the last request, in an HTTP-only cookie that is sent only to the admin itself.

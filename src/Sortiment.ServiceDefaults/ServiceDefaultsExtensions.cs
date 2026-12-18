@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
@@ -33,8 +34,14 @@ public static class ServiceDefaultsExtensions
     /// </summary>
     /// <typeparam name="TBuilder">The type of the host builder.</typeparam>
     /// <param name="builder">The host builder.</param>
+    /// <param name="configureResilience">
+    /// Changes the standard resilience of the host's HTTP clients, for example to fail faster in a host that a person
+    /// waits for. Retries of unsafe methods stay off.
+    /// </param>
     /// <returns>The host builder.</returns>
-    public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
+    public static TBuilder AddServiceDefaults<TBuilder>(
+        this TBuilder builder,
+        Action<HttpStandardResilienceOptions>? configureResilience = null)
         where TBuilder : IHostApplicationBuilder
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -44,7 +51,12 @@ public static class ServiceDefaultsExtensions
         builder.Services.AddServiceDiscovery();
         builder.Services.ConfigureHttpClientDefaults(http =>
         {
-            http.AddStandardResilienceHandler();
+            // Only safe requests are retried: a repeated POST could create something twice.
+            http.AddStandardResilienceHandler(options =>
+            {
+                configureResilience?.Invoke(options);
+                options.Retry.DisableForUnsafeHttpMethods();
+            });
             http.AddServiceDiscovery();
         });
 

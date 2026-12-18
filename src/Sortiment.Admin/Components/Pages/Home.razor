@@ -1,8 +1,29 @@
 @page "/"
+@inject SortimentApiClient Api
 
 <PageTitle>Sortiment</PageTitle>
 
 <MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">Sortiment</MudText>
 <AuthorizeView>
-    <MudText>You are signed in as @context.User.Identity?.Name.</MudText>
+    <MudText Class="mb-4">You are signed in as @context.User.Identity?.Name.</MudText>
 </AuthorizeView>
+
+@if (_connection is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (_connection.IsSuccess)
+{
+    <MudAlert Severity="Severity.Success" Class="api-status">Connected to the Sortiment API.</MudAlert>
+}
+else
+{
+    <MudAlert Severity="Severity.Warning" Class="api-status">@_connection.Errors[0].Message</MudAlert>
+}
+
+@code {
+    private ApiResult<Page<Channel>>? _connection;
+
+    protected override async Task OnInitializedAsync() =>
+        _connection = await Api.ListChannelsAsync(limit: 1);
+}

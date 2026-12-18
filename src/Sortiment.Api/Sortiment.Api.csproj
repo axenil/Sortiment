@@ -11,6 +11,11 @@
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 
+  <!-- The admin's tests run its API client against the real API. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sortiment.Admin.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Sortiment.Core\Sortiment.Core.csproj" />
     <ProjectReference Include="..\Sortiment.ServiceDefaults\Sortiment.ServiceDefaults.csproj" />

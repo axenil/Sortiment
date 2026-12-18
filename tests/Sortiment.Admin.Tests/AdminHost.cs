@@ -31,6 +31,8 @@ public sealed partial class AdminHost : IAsyncDisposable
         [
             $"--Sortiment:Admin:Accounts:0:Name={AccountName}",
             $"--Sortiment:Admin:Accounts:0:PasswordHash={Hash}",
+            "--Sortiment:Admin:Api:BaseAddress=http://127.0.0.1:9",
+            "--Sortiment:Admin:Api:Key=a-key",
             "--urls=http://127.0.0.1:0",
         ]);
         await app.StartAsync(cancellationToken);
