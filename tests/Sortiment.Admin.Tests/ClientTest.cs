@@ -47,7 +47,7 @@ public abstract class ClientTest(PostgreSqlServer postgres) : IAsyncLifetime
         Api = new SortimentApiClient(_http);
     }
 
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         _http?.Dispose();
         if (_api is not null)

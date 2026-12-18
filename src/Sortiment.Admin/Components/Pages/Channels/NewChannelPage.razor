@@ -1,0 +1,76 @@
+@page "/channels/new"
+@inject SortimentApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>New channel · Sortiment</PageTitle>
+
+<MudLink Href="channels" Typo="Typo.body2">Channels</MudLink>
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">New channel</MudText>
+
+<MudPaper Class="pa-4" Elevation="1" MaxWidth="40rem">
+    <ProblemAlert Problems="_problems" Fields="Fields" />
+
+    <MudTextField T="string" @bind-Value="_code" Label="Code" Immediate="true" Class="code mb-4"
+                  HelperText="Lowercase letters, digits and underscores, for example ecommerce. It cannot change later."
+                  Error="_problems.Has(CodeField)" ErrorText="@_problems.For(CodeField)" Disabled="_busy" />
+
+    <MudText Typo="Typo.subtitle2">Locales</MudText>
+    <div class="d-flex flex-wrap gap-1 my-2 locales">
+        @foreach (var locale in _locales)
+        {
+            <MudChip T="string" Text="@locale" Value="@locale" OnClose="() => _locales.Remove(locale)" Disabled="_busy" />
+        }
+    </div>
+    <div class="d-flex align-start gap-2">
+        <MudTextField T="string" @bind-Value="_locale" Label="Locale" Immediate="true" Class="locale"
+                      HelperText="A language tag, for example sv-SE."
+                      Error="_problems.Has(LocalesField)" ErrorText="@_problems.For(LocalesField)" Disabled="_busy" />
+        <MudButton Variant="Variant.Outlined" Class="mt-4 add-locale" OnClick="AddLocale"
+                   Disabled="@(_busy || string.IsNullOrWhiteSpace(_locale))">Add</MudButton>
+    </div>
+
+    <div class="d-flex justify-end gap-2 mt-6">
+        <MudButton Href="channels" Variant="Variant.Text" Disabled="_busy">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="create" OnClick="CreateAsync" Disabled="_busy">Create</MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private const string CodeField = "code";
+    private const string LocalesField = "locales";
+    private static readonly string[] Fields = [CodeField, LocalesField];
+
+    private readonly List<string> _locales = [];
+    private string? _code;
+    private string? _locale;
+    private bool _busy;
+    private Problems _problems = Problems.None;
+
+    private void AddLocale()
+    {
+        var locale = _locale?.Trim();
+        if (!string.IsNullOrEmpty(locale) && !_locales.Contains(locale, StringComparer.OrdinalIgnoreCase))
+        {
+            _locales.Add(locale);
+        }
+
+        _locale = null;
+    }
+
+    private async Task CreateAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_locale))
+        {
+            AddLocale();
+        }
+
+        _busy = true;
+        var created = await Api.CreateChannelAsync(new NewChannel(_code?.Trim() ?? string.Empty, [.. _locales]));
+        _busy = false;
+        _problems = Problems.Of(created);
+        if (created.IsSuccess)
+        {
+            Navigation.NavigateTo($"channels/{Uri.EscapeDataString(created.Value.Value.Code)}");
+        }
+    }
+}

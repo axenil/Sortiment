@@ -1,0 +1,75 @@
+@page "/channels"
+@inject SortimentApiClient Api
+
+<PageTitle>Channels · Sortiment</PageTitle>
+
+<div class="d-flex align-center mb-4">
+    <MudText Typo="Typo.h4" HtmlTag="h1">Channels</MudText>
+    <MudSpacer />
+    <MudButton Href="channels/new" Variant="Variant.Filled" Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Add">New channel</MudButton>
+</div>
+
+<MudText Class="mb-4">A channel is a destination for product data, such as a web shop, with the locales it publishes.</MudText>
+
+<ProblemAlert Problems="_problems" OnReload="LoadAsync" />
+
+@if (_channels is null)
+{
+    @if (!_problems.Any)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+}
+else if (_channels.Count == 0)
+{
+    <MudText Class="no-channels">There are no channels yet.</MudText>
+}
+else
+{
+    <MudTable Items="_channels" Dense="true" Hover="true" Elevation="1" Class="channels">
+        <HeaderContent>
+            <MudTh>Code</MudTh>
+            <MudTh>Label</MudTh>
+            <MudTh>Locales</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Code"><MudLink Href="@($"channels/{Uri.EscapeDataString(context.Code)}")">@context.Code</MudLink></MudTd>
+            <MudTd DataLabel="Label">@LabelText.Of(context.Labels, context.Locales)</MudTd>
+            <MudTd DataLabel="Locales">@string.Join(", ", context.Locales)</MudTd>
+        </RowTemplate>
+    </MudTable>
+    @if (_next is not null)
+    {
+        <MudButton Variant="Variant.Text" Class="mt-2 load-more" Disabled="_loading" OnClick="LoadMoreAsync">Show more</MudButton>
+    }
+}
+
+@code {
+    private List<Channel>? _channels;
+    private string? _next;
+    private bool _loading;
+    private Problems _problems = Problems.None;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _channels = null;
+        _next = null;
+        await LoadMoreAsync();
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        _loading = true;
+        var page = await Api.ListChannelsAsync(after: _next);
+        _loading = false;
+        _problems = Problems.Of(page);
+        if (page.IsSuccess)
+        {
+            (_channels ??= []).AddRange(page.Value.Items);
+            _next = page.Value.Next;
+        }
+    }
+}

@@ -9,7 +9,7 @@ namespace Sortiment.Admin.Api;
 /// reads so that changes send it as <c>If-Match</c>, and turns problem details into <see cref="ApiError"/>s. Its
 /// contracts are written by hand, and tests run it against the real API.
 /// </summary>
-internal sealed partial class SortimentApiClient(HttpClient http)
+public sealed partial class SortimentApiClient(HttpClient http)
 {
     /// <summary>
     /// The code of the error reported when the API cannot be reached or does not answer in time.
@@ -17,6 +17,11 @@ internal sealed partial class SortimentApiClient(HttpClient http)
     public const string UnreachableCode = "admin.api_unreachable";
 
     private const string Root = "api/v1";
+
+    /// <summary>
+    /// The largest page the API returns.
+    /// </summary>
+    private const int MaxPageSize = 100;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -92,7 +97,7 @@ internal sealed partial class SortimentApiClient(HttpClient http)
             || (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested)
             || exception is Polly.Timeout.TimeoutRejectedException)
         {
-            return ApiResult<T>.Failure(
+            return ApiResult.Failure<T>(
                 (int)HttpStatusCode.ServiceUnavailable,
                 [new ApiError(UnreachableCode, "The Sortiment API could not be reached. Try again in a moment.", new Dictionary<string, string>())]);
         }
@@ -101,8 +106,8 @@ internal sealed partial class SortimentApiClient(HttpClient http)
         {
             var status = (int)response.StatusCode;
             return response.IsSuccessStatusCode
-                ? ApiResult<T>.Success(status, await read(response, cancellationToken))
-                : ApiResult<T>.Failure(status, await ErrorsOfAsync(response, cancellationToken));
+                ? ApiResult.Success(status, await read(response, cancellationToken))
+                : ApiResult.Failure<T>(status, await ErrorsOfAsync(response, cancellationToken));
         }
     }
 

@@ -1,0 +1,156 @@
+@page "/channels/{Code}"
+@inject SortimentApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>@Code · Channels · Sortiment</PageTitle>
+
+<MudLink Href="channels" Typo="Typo.body2">Channels</MudLink>
+
+@if (_channel is null)
+{
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@Code</MudText>
+    <ProblemAlert Problems="_problems" OnReload="LoadAsync" />
+    @if (!_problems.Any)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+}
+else
+{
+    var channel = _channel.Value;
+    <MudText Typo="Typo.h4" HtmlTag="h1">@(LabelText.Of(channel.Labels, channel.Locales) ?? channel.Code)</MudText>
+    <MudText Typo="Typo.body2" Class="mb-4 channel-code">@channel.Code</MudText>
+
+    <MudStack Spacing="4">
+        <MudPaper Class="pa-4 locales-section" Elevation="1">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">Locales</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">The channel publishes product data in these locales. It keeps at least one.</MudText>
+            <ProblemAlert Problems="_localeProblems" Fields="LocaleFields" OnReload="LoadAsync" />
+            <div class="d-flex flex-wrap gap-1 mb-2 locales">
+                @foreach (var locale in channel.Locales)
+                {
+                    @if (channel.Locales.Count > 1)
+                    {
+                        <MudChip T="string" Text="@locale" Value="@locale" Disabled="_busy" OnClose="() => RemoveLocaleAsync(locale)" />
+                    }
+                    else
+                    {
+                        <MudChip T="string" Text="@locale" Value="@locale" Disabled="_busy" />
+                    }
+                }
+            </div>
+            <div class="d-flex align-start gap-2">
+                <MudTextField T="string" @bind-Value="_newLocale" Label="Locale" Immediate="true" Class="new-locale"
+                              HelperText="A language tag, for example en-GB."
+                              Error="_localeProblems.Has(LocaleField)" ErrorText="@_localeProblems.For(LocaleField)"
+                              Disabled="_busy" />
+                <MudButton Variant="Variant.Outlined" Class="mt-4 add-locale" OnClick="AddLocaleAsync"
+                           Disabled="@(_busy || string.IsNullOrWhiteSpace(_newLocale))">Add</MudButton>
+            </div>
+        </MudPaper>
+
+        <MudPaper Class="pa-4 labels-section" Elevation="1">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">Labels</MudText>
+            <LabelsEditor Labels="channel.Labels" Locales="_knownLocales" OnSet="SetLabelAsync" OnRemove="RemoveLabelAsync"
+                          OnReload="LoadAsync" />
+        </MudPaper>
+
+        <MudPaper Class="pa-4 delete-section" Elevation="1">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">Delete</MudText>
+            <ProblemAlert Problems="_deleteProblems" OnReload="LoadAsync" />
+            @if (_confirmingDelete)
+            {
+                <MudText Class="mb-2">Delete the channel @channel.Code? This cannot be undone.</MudText>
+                <MudButton Variant="Variant.Text" OnClick="() => _confirmingDelete = false" Disabled="_busy">Cancel</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Class="confirm-delete" OnClick="DeleteAsync"
+                           Disabled="_busy">Delete</MudButton>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="mb-2">A channel can be deleted when no family requires attributes for it.</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" Class="delete"
+                           OnClick="() => _confirmingDelete = true" Disabled="_busy">Delete channel</MudButton>
+            }
+        </MudPaper>
+    </MudStack>
+}
+
+@code {
+    private const string LocaleField = "locale";
+    private static readonly string[] LocaleFields = [LocaleField];
+
+    private Versioned<Channel>? _channel;
+    private IReadOnlyList<string> _knownLocales = [];
+    private string? _newLocale;
+    private bool _busy;
+    private bool _confirmingDelete;
+    private Problems _problems = Problems.None;
+    private Problems _localeProblems = Problems.None;
+    private Problems _deleteProblems = Problems.None;
+
+    /// <summary>
+    /// The channel's code.
+    /// </summary>
+    [Parameter]
+    public string Code { get; set; } = string.Empty;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _localeProblems = _deleteProblems = Problems.None;
+        var reading = Api.GetChannelAsync(Code);
+        var listing = Api.ListAllChannelsAsync();
+        var (read, all) = (await reading, await listing);
+        _problems = Problems.Of(read);
+        _channel = read.Value;
+        _knownLocales = all.IsSuccess
+            ? all.Value.SelectMany(channel => channel.Locales).Distinct(StringComparer.Ordinal).ToList()
+            : _channel?.Value.Locales ?? [];
+    }
+
+    private async Task AddLocaleAsync()
+    {
+        _localeProblems = await ChangeAsync(channel => Api.AddChannelLocaleAsync(channel, _newLocale!.Trim()));
+        if (!_localeProblems.Any)
+        {
+            _newLocale = null;
+        }
+    }
+
+    private async Task RemoveLocaleAsync(string locale) =>
+        _localeProblems = await ChangeAsync(channel => Api.RemoveChannelLocaleAsync(channel, locale));
+
+    private Task<Problems> SetLabelAsync(string locale, string text) =>
+        ChangeAsync(channel => Api.SetChannelLabelAsync(channel, locale, text.Trim()));
+
+    private Task<Problems> RemoveLabelAsync(string locale) =>
+        ChangeAsync(channel => Api.RemoveChannelLabelAsync(channel, locale));
+
+    private async Task<Problems> ChangeAsync(Func<Versioned<Channel>, Task<ApiResult<Versioned<Channel>>>> change)
+    {
+        _busy = true;
+        var changed = await change(_channel!);
+        _busy = false;
+        if (changed.IsSuccess)
+        {
+            _channel = changed.Value;
+        }
+
+        StateHasChanged();
+        return Problems.Of(changed);
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        var deleted = await Api.DeleteChannelAsync(_channel!);
+        _busy = false;
+        _deleteProblems = Problems.Of(deleted);
+        _confirmingDelete = false;
+        if (deleted.IsSuccess)
+        {
+            Navigation.NavigateTo("channels");
+        }
+    }
+}
