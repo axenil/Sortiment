@@ -5,6 +5,9 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- The released version that package validation compares each package with (ADR 0004). -->
+    <SortimentPackageBaselineVersion>0.1.0</SortimentPackageBaselineVersion>
+    <PackageValidationBaselinePath>$(MSBuildThisFileDirectory)../eng/package-baseline/$(MSBuildProjectName).$(SortimentPackageBaselineVersion).nupkg</PackageValidationBaselinePath>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageReadmeFile>README.md</PackageReadmeFile>
