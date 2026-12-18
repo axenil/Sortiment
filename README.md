@@ -10,7 +10,7 @@ Shops and suppliers keep product data in spreadsheets, ERPs and web shops that d
 
 Sortiment is built inside-out as a family of NuGet packages that are useful on their own: a product model, storage, a headless HTTP API, and later an import engine, an admin UI and channel feeds.
 
-> **Status:** early development (0.x). The product model, PostgreSQL storage and the HTTP API work and are tested. The admin UI, import engine and feeds are planned. APIs may change between minor versions until 1.0.
+> **Status:** early development (0.x). The product model, PostgreSQL storage and the HTTP API work and are tested. The admin UI is in development, and the import engine and feeds are planned. APIs may change between minor versions until 1.0.
 
 ## Features
 
@@ -31,7 +31,7 @@ Sortiment is built inside-out as a family of NuGet packages that are useful on t
 | `Sortiment.Storage.PostgreSql` | Stores the catalog in PostgreSQL with EF Core | Released (0.x) |
 | `Sortiment.Api` | Headless PIM backend over HTTP | Released as a runnable application |
 | `Sortiment.Import.*` | Declarative import and mapping (CSV, Excel, JSON) with validation and dry-run diffs | Planned |
-| `Sortiment.Admin` | Blazor admin UI | Planned |
+| `Sortiment.Admin` | Blazor admin UI | In development: sign-in and layout |
 | `Sortiment.Feeds.*` | Validated channel feeds (Google Merchant, PriceRunner, …) | Planned |
 
 ## Requirements
@@ -46,7 +46,7 @@ No other external services are needed. All NuGet dependencies are restored by `d
 
 ## Quick start
 
-With Docker running, start PostgreSQL and the API with one command. The Aspire AppHost creates the database, applies the migrations, generates an API key and opens a dashboard with logs and traces:
+With Docker running, start PostgreSQL, the API and the admin with one command. The Aspire AppHost creates the database, applies the migrations, generates an API key and an admin password, and opens a dashboard with logs and traces:
 
 ```bash
 git clone https://github.com/axenil/Sortiment.git
@@ -59,6 +59,7 @@ Then:
 1. Open the dashboard link printed in the terminal, and copy the API key from the `api-key` parameter.
 2. Open the interactive API reference at <http://localhost:5280/scalar>, enter the key as the bearer token, and send requests from the browser.
 3. Or run the requests in [`src/Sortiment.Api/Sortiment.Api.http`](src/Sortiment.Api/Sortiment.Api.http) from Visual Studio, Rider or VS Code. They define a channel, attributes and a family, create a product, and show its completeness, an invalid value and a refused stale update. Set the environment variable `SORTIMENT_API_KEY` to the key first.
+4. To use the admin, open the `admin` resource from the dashboard and sign in as `admin` with the password from the `admin-password` parameter.
 
 A product sent to the API looks like this:
 
@@ -141,6 +142,7 @@ src/
   Sortiment.Core/                 the product model
   Sortiment.Storage.PostgreSql/   EF Core storage
   Sortiment.Api/                  the HTTP API
+  Sortiment.Admin/                the admin UI (Blazor)
   Sortiment.AppHost/              the local environment (Aspire)
   Sortiment.ServiceDefaults/      health checks, telemetry, service discovery
 samples/                          runnable examples
@@ -151,6 +153,7 @@ docs/adr/                         architecture decision records
 ## Documentation
 
 - [`src/Sortiment.Api`](src/Sortiment.Api): endpoints, value formats, status codes and error codes.
+- [`src/Sortiment.Admin`](src/Sortiment.Admin): running the admin and configuring its accounts.
 - [`src/Sortiment.Core`](src/Sortiment.Core) and [`src/Sortiment.Storage.PostgreSql`](src/Sortiment.Storage.PostgreSql): using the packages.
 - [`docs/adr`](docs/adr): architecture decisions, such as identity, validation, variants, storage and the HTTP API.
 

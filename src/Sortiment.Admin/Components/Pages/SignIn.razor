@@ -1,0 +1,75 @@
+@page "/account/sign-in"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout SignInLayout
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject AccountVerifier Accounts
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in · Sortiment</PageTitle>
+
+<MudPaper Class="pa-8 sign-in-card" Elevation="2">
+    <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">Sign in to Sortiment</MudText>
+
+    @if (_failed)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">The name or the password is wrong.</MudAlert>
+    }
+
+    <EditForm Model="Input" method="post" FormName="sign-in" OnValidSubmit="SignInAsync">
+        <DataAnnotationsValidator />
+        <div class="field">
+            <label for="name">Name</label>
+            <InputText id="name" @bind-Value="Input.Name" autocomplete="username" autofocus />
+            <ValidationMessage For="() => Input.Name" />
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" />
+            <ValidationMessage For="() => Input.Password" />
+        </div>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true">
+            Sign in
+        </MudButton>
+    </EditForm>
+</MudPaper>
+
+@code {
+    private bool _failed;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private SignInInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        if (Accounts.Verify(Input.Name, Input.Password) is not { } name)
+        {
+            _failed = true;
+            return;
+        }
+
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        Navigation.NavigateTo(AccountEndpoints.LocalReturnUrl(ReturnUrl));
+    }
+
+    private sealed class SignInInput
+    {
+        [Required(ErrorMessage = "Enter your name.")]
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Enter your password.")]
+        public string? Password { get; set; }
+    }
+}

@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The admin is a web application, so its dependencies resolve against the shared framework. -->
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sortiment.Admin\Sortiment.Admin.csproj" />
     <ProjectReference Include="..\..\src\Sortiment.Core\Sortiment.Core.csproj" />
     <ProjectReference Include="..\..\src\Sortiment.Storage.PostgreSql\Sortiment.Storage.PostgreSql.csproj" />
   </ItemGroup>
